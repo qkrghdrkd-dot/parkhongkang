@@ -3,1228 +3,1418 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>3D 金币跑酷</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暗夜逃亡：团队生存</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    user-select: none;
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#050807;color:white;font-family:Arial,"Microsoft YaHei",sans-serif}
+#game{width:100vw;height:100vh;display:block}
+#menu{
+ position:fixed;inset:0;z-index:20;display:flex;align-items:center;
+ justify-content:center;text-align:center;
+ background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.94)),
+ radial-gradient(ellipse,#26372d,#050807 75%)
 }
-
-body {
-    margin: 0;
-    overflow: hidden;
-    background: #101827;
-    color: white;
-    font-family: Arial, "Microsoft YaHei", sans-serif;
+.panel{
+ width:min(92%,540px);padding:32px 24px;border:1px solid #812929;
+ border-radius:14px;background:rgba(5,8,7,.92);
+ box-shadow:0 0 45px #4b080833
 }
-
-#game {
-    position: fixed;
-    inset: 0;
+h1{font-size:42px;letter-spacing:6px;color:#eee;text-shadow:0 0 20px red;margin:0 0 10px}
+.subtitle{color:#aaa;margin-bottom:20px}
+#description{color:#ccc;font-size:14px;line-height:2;margin:18px 0}
+button{
+ border:1px solid #a52a2a;background:#751414;color:white;
+ padding:13px 30px;border-radius:6px;font-size:18px;cursor:pointer
 }
-
-canvas {
-    display: block;
+button:hover{background:#a32121}
+#status{margin-top:15px;color:#ff7777;font-size:13px}
+#hud{
+ position:fixed;top:12px;left:12px;z-index:5;display:none;
+ min-width:235px;padding:12px 15px;line-height:1.75;
+ background:#000b;border:1px solid #555;border-radius:9px;font-size:14px
 }
-
-#hud {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    pointer-events: none;
+#objective{color:#ffd66b;font-weight:bold}
+#team{margin-top:5px;color:#bde5c4;font-size:13px}
+#heart{
+ position:fixed;top:18px;right:20px;display:none;
+ color:#ff2020;font-size:24px;text-shadow:0 0 15px red;z-index:5
 }
-
-.panel {
-    background: rgba(0,0,0,.65);
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 12px;
-    padding: 10px 13px;
-    font-weight: bold;
-    font-size: 14px;
+#heart.danger{animation:beat .55s infinite}
+@keyframes beat{50%{transform:scale(1.4)}}
+#message{
+ position:fixed;bottom:100px;left:50%;transform:translateX(-50%);
+ text-align:center;font-size:18px;text-shadow:0 2px 5px black;
+ pointer-events:none;z-index:5;width:90%
 }
-
-#items {
-    position: absolute;
-    top: 70px;
-    left: 12px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    pointer-events: none;
+#controls{
+ position:fixed;bottom:13px;left:50%;transform:translateX(-50%);
+ display:none;background:#000b;padding:9px 14px;border-radius:8px;
+ color:#ddd;font-size:12px;white-space:nowrap;z-index:5
 }
-
-.item {
-    background: rgba(0,0,0,.65);
-    padding: 8px 11px;
-    border-radius: 10px;
-    font-size: 12px;
+#crosshair{
+ position:fixed;left:50%;top:50%;width:5px;height:5px;
+ border-radius:50%;background:white;display:none;pointer-events:none
 }
-
-#pauseButton {
-    position: absolute;
-    top: 70px;
-    right: 12px;
-    background: #263c56;
-    color: white;
-    padding: 10px 15px;
+#redScreen{
+ position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;
+ background:radial-gradient(ellipse,transparent 35%,#b00000a6 100%);
+ transition:opacity .25s
 }
-
-#menu {
-    position: absolute;
-    inset: 0;
-    background: rgba(2,10,22,.82);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 15px;
+#progressBox{
+ position:fixed;left:50%;bottom:55px;transform:translateX(-50%);
+ width:260px;height:15px;display:none;background:#222;
+ border:1px solid #aaa;border-radius:10px;overflow:hidden;z-index:5
 }
-
-.menu-box {
-    width: min(430px,100%);
-    background: rgba(16,34,55,.97);
-    border: 1px solid #4b8bc0;
-    border-radius: 22px;
-    padding: 25px 20px;
-    text-align: center;
-    box-shadow: 0 0 35px #000;
+#progress{height:100%;width:0%;background:#e5b94d}
+#qte{
+ position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:none;text-align:center;width:min(90%,390px);
+ padding:22px;background:#080808ed;border:2px solid #e5b94d;
+ border-radius:12px;box-shadow:0 0 35px #ffb00055
 }
-
-h1 {
-    color: #ffcf43;
-    font-size: 36px;
-    margin: 0 0 12px;
+#qte h2{margin:0 0 8px;color:#ffd66b}
+#qteKey{
+ font-size:54px;font-weight:bold;color:white;
+ border:3px solid #ffd66b;border-radius:12px;
+ width:100px;height:100px;line-height:94px;margin:15px auto;
+ text-shadow:0 0 20px #fff
 }
-
-.subtitle {
-    color: #c4d7ed;
-    line-height: 1.8;
-    font-size: 14px;
-}
-
-#startButton {
-    width: 100%;
-    margin-top: 20px;
-    background: #f5b82e;
-    color: #18202b;
-    padding: 15px;
-}
-
-#menuText {
-    color: #ffe39a;
-    line-height: 1.7;
-    white-space: pre-line;
-}
-
-#mobileControls {
-    position: absolute;
-    bottom: 18px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 20px;
-    pointer-events: none;
-}
-
-.control-group {
-    display: flex;
-    gap: 12px;
-}
-
-.control {
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
-    background: rgba(20,35,55,.8);
-    color: white;
-    border: 2px solid rgba(255,255,255,.5);
-    font-size: 24px;
-    pointer-events: auto;
-    touch-action: none;
-}
-
-#leaderboard {
-    margin-top: 15px;
-    padding: 10px;
-    background: rgba(0,0,0,.2);
-    border-radius: 12px;
-    color: #e4eaf3;
-    font-size: 13px;
-    text-align: left;
-}
-
-#leaderboard h3 {
-    text-align: center;
-    margin: 5px 0 10px;
-}
-
-#leaderboard div {
-    padding: 4px;
-    border-bottom: 1px solid rgba(255,255,255,.1);
-}
-
-.hidden {
-    display: none !important;
-}
-
-@media(max-width:500px) {
-    h1 { font-size: 29px; }
-    .panel { font-size: 12px; padding: 8px; }
+#qteTime{height:9px;background:#555;border-radius:10px;overflow:hidden}
+#qteBar{height:100%;width:100%;background:#ffd66b}
+#qteHint{font-size:13px;color:#bbb;margin-top:10px}
+#notice{
+ position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+ display:none;z-index:15;font-size:30px;font-weight:bold;
+ color:#ff5555;text-shadow:0 0 20px red;pointer-events:none
 }
 </style>
 </head>
 
 <body>
-
-<div id="game"></div>
+<canvas id="game"></canvas>
 
 <div id="hud">
-    <div class="panel">
-        🪙 金币：<span id="coins">0</span>
-    </div>
-
-    <div class="panel">
-        ⭐ 分数：<span id="score">0</span>
-    </div>
-
-    <div class="panel">
-        🏃 距离：<span id="distance">0</span>m
-    </div>
+ <div>幸存者：你</div>
+ <div>发电机：<span id="genCount">0</span> / 4</div>
+ <div id="objective">寻找并修理发电机</div>
+ <div>手电筒：<span id="flashState">关闭</span></div>
+ <div>木板：<span id="palletCount">6</span> 个可用</div>
+ <div id="team">队友状态：正在寻找发电机</div>
 </div>
 
-<div id="items">
-    <div class="item" id="magnetStatus">🧲 磁铁：未获得</div>
-    <div class="item" id="shieldStatus">🛡️ 护盾：未获得</div>
-    <div class="item" id="boostStatus">⚡ 加速：未获得</div>
+<div id="heart">♥ 心跳警告</div>
+<div id="crosshair"></div>
+<div id="message"></div>
+<div id="controls">
+ WASD 移动　鼠标视角　E 修理/救援　F 手电筒　空格 放木板　H 躲藏
+</div>
+<div id="redScreen"></div>
+
+<div id="progressBox"><div id="progress"></div></div>
+
+<div id="qte">
+ <h2>快速反应！</h2>
+ <div>在时间结束前按下正确按键</div>
+ <div id="qteKey">A</div>
+ <div id="qteTime"><div id="qteBar"></div></div>
+ <div id="qteHint">按键成功：修理进度增加</div>
 </div>
 
-<button id="pauseButton" onclick="togglePause()">⏸ 暂停</button>
-
-<div id="mobileControls">
-    <div class="control-group">
-        <button class="control" id="leftButton">◀</button>
-        <button class="control" id="rightButton">▶</button>
-    </div>
-
-    <div class="control-group">
-        <button class="control" id="jumpButton">⬆</button>
-    </div>
-</div>
+<div id="notice">木板击中！杀手眩晕！</div>
 
 <div id="menu">
-    <div class="menu-box">
-        <h1>🏃 3D 金币跑酷</h1>
-
-        <div class="subtitle">
-            收集金币，躲避火车！<br>
-            挑战你的最高纪录！<br><br>
-            ← → 或 A/D：左右移动<br>
-            空格或 ↑：跳跃<br>
-            P：暂停游戏
-        </div>
-
-        <div id="menuText">
-            准备好开始冒险了吗？
-        </div>
-
-        <button id="startButton" onclick="startGame()">
-            开始游戏
-        </button>
-
-        <div id="leaderboard">
-            <h3>🏆 个人排行榜</h3>
-            <div id="rankingList">暂无记录</div>
-        </div>
-    </div>
+ <div class="panel">
+  <h1>暗夜逃亡</h1>
+  <div class="subtitle">NIGHT ESCAPE · TEAM SURVIVAL</div>
+  <div id="description">
+   你和三名幸存者被困在黑暗森林。<br>
+   合作修理四台发电机，打开逃生门。<br>
+   利用木板阻挡杀手，抓住机会逃离。
+   <br><br>
+   <b>新增：AI队友 · 修理QTE · 木板击晕</b>
+  </div>
+  <button id="startButton">开始游戏</button>
+  <div id="status">建议使用电脑键盘和鼠标游玩</div>
+ </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-
-<script>
-/* =========================
-   一、游戏基础设置
-========================= */
-
-const container = document.getElementById("game");
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 35, 150);
-
-const camera = new THREE.PerspectiveCamera(
-    65,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    300
-);
-
-camera.position.set(0, 5, 10);
-
-const renderer = new THREE.WebGLRenderer({
-    antialias: true
-});
-
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-container.appendChild(renderer.domElement);
-
-const clock = new THREE.Clock();
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 2));
-
-const sun = new THREE.DirectionalLight(0xffffff, 2);
-sun.position.set(-5, 15, 8);
-sun.castShadow = true;
-scene.add(sun);
-
-
-/* =========================
-   二、环境和铁路
-========================= */
-
-const groundMaterial = new THREE.MeshStandardMaterial({
-    color: 0x555e67
-});
-
-const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(300, 300),
-    groundMaterial
-);
-
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.12;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// 铁路枕木
-const sleeperMaterial = new THREE.MeshStandardMaterial({
-    color: 0x44352d
-});
-
-const sleepers = [];
-
-for (let z = -150; z < 20; z += 2) {
-    const sleeper = new THREE.Mesh(
-        new THREE.BoxGeometry(7, 0.18, 0.45),
-        sleeperMaterial
-    );
-
-    sleeper.position.set(0, 0, z);
-    sleeper.receiveShadow = true;
-    scene.add(sleeper);
-    sleepers.push(sleeper);
-}
-
-// 铁轨
-const railMaterial = new THREE.MeshStandardMaterial({
-    color: 0xb7bec7,
-    metalness: 0.75,
-    roughness: 0.3
-});
-
-for (let lane = -1; lane <= 1; lane++) {
-    const x = lane * 3;
-
-    for (const side of [-0.75, 0.75]) {
-        const rail = new THREE.Mesh(
-            new THREE.BoxGeometry(0.13, 0.2, 300),
-            railMaterial
-        );
-
-        rail.position.set(x + side, 0.02, -130);
-        scene.add(rail);
-    }
-}
-
-// 场景里的远处建筑
-const buildings = [];
-
-for (let i = 0; i < 35; i++) {
-    const height = 5 + Math.random() * 16;
-
-    const building = new THREE.Mesh(
-        new THREE.BoxGeometry(
-            4 + Math.random() * 5,
-            height,
-            5 + Math.random() * 5
-        ),
-        new THREE.MeshStandardMaterial({
-            color: new THREE.Color().setHSL(
-                0.55 + Math.random() * 0.12,
-                0.2,
-                0.3 + Math.random() * 0.25
-            )
-        })
-    );
-
-    building.position.set(
-        (Math.random() > 0.5 ? 1 : -1) * (12 + Math.random() * 15),
-        height / 2 - 0.1,
-        -Math.random() * 160
-    );
-
-    scene.add(building);
-    buildings.push(building);
-}
-
-
-/* =========================
-   三、制作玩家人物
-========================= */
-
-const player = new THREE.Group();
-scene.add(player);
-
-const skinMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf0bb8d
-});
-
-const shirtMaterial = new THREE.MeshStandardMaterial({
-    color: 0x1976d2
-});
-
-const pantsMaterial = new THREE.MeshStandardMaterial({
-    color: 0x202a42
-});
-
-const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.7, 0.95, 0.4),
-    shirtMaterial
-);
-
-body.position.y = 1.15;
-body.castShadow = true;
-player.add(body);
-
-const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.29, 20, 20),
-    skinMaterial
-);
-
-head.position.y = 1.9;
-head.castShadow = true;
-player.add(head);
-
-const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.3, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0x29201c })
-);
-
-hair.scale.set(1, 0.5, 1);
-hair.position.y = 2.08;
-player.add(hair);
-
-const legs = [];
-
-for (let i = 0; i < 2; i++) {
-    const leg = new THREE.Mesh(
-        new THREE.BoxGeometry(0.25, 0.75, 0.3),
-        pantsMaterial
-    );
-
-    leg.position.set(i === 0 ? -0.2 : 0.2, 0.38, 0);
-    leg.castShadow = true;
-    player.add(leg);
-    legs.push(leg);
-}
-
-const arms = [];
-
-for (let i = 0; i < 2; i++) {
-    const arm = new THREE.Mesh(
-        new THREE.BoxGeometry(0.2, 0.72, 0.22),
-        shirtMaterial
-    );
-
-    arm.position.set(i === 0 ? -0.47 : 0.47, 1.15, 0);
-    player.add(arm);
-    arms.push(arm);
-}
-
-player.position.set(0, 0, 3);
-
-
-/* =========================
-   四、游戏变量
-========================= */
-
-let gameRunning = false;
-let paused = false;
-
-let lane = 0;
-let targetX = 0;
-
-let speed = 18;
-let distance = 0;
-let coins = 0;
-let score = 0;
-
-let jumpVelocity = 0;
-let jumpHeight = 0;
-
-let magnetTime = 0;
-let shieldTime = 0;
-let boostTime = 0;
-
-let spawnTimer = 0;
-let coinTimer = 0;
-let powerTimer = 0;
-
-let objects = [];
-
-const lanePositions = [-3, 0, 3];
-
-
-/* =========================
-   五、制作金币
-========================= */
-
-function createCoin(x, z) {
-    const group = new THREE.Group();
-
-    const coin = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.42, 0.42, 0.12, 24),
-        new THREE.MeshStandardMaterial({
-            color: 0xffc928,
-            metalness: 0.8,
-            roughness: 0.2
-        })
-    );
-
-    coin.rotation.x = Math.PI / 2;
-    coin.castShadow = true;
-    group.add(coin);
-
-    const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.27, 0.035, 8, 20),
-        new THREE.MeshStandardMaterial({
-            color: 0xfff1a1,
-            metalness: 0.6
-        })
-    );
-
-    ring.position.z = 0.08;
-    group.add(ring);
-
-    group.position.set(x, 1.1, z);
-    scene.add(group);
-
-    objects.push({
-        type: "coin",
-        mesh: group
-    });
-}
-
-
-/* =========================
-   六、制作火车
-========================= */
-
-function createTrain(x, z) {
-    const group = new THREE.Group();
-
-    const trainBody = new THREE.Mesh(
-        new THREE.BoxGeometry(2.35, 3.4, 9),
-        new THREE.MeshStandardMaterial({
-            color: 0xc62828,
-            metalness: 0.35,
-            roughness: 0.45
-        })
-    );
-
-    trainBody.position.y = 1.8;
-    trainBody.castShadow = true;
-    group.add(trainBody);
-
-    const windowMaterial = new THREE.MeshStandardMaterial({
-        color: 0x91d7ff,
-        metalness: 0.5,
-        roughness: 0.15
-    });
-
-    for (let zPos = -3; zPos <= 3; zPos += 2) {
-        const window = new THREE.Mesh(
-            new THREE.BoxGeometry(1.65, 0.8, 0.08),
-            windowMaterial
-        );
-
-        window.position.set(0, 2.3, zPos);
-        group.add(window);
-    }
-
-    const frontLightMaterial = new THREE.MeshStandardMaterial({
-        color: 0xffe89b,
-        emissive: 0xffaa22,
-        emissiveIntensity: 1.2
-    });
-
-    for (const side of [-0.7, 0.7]) {
-        const light = new THREE.Mesh(
-            new THREE.SphereGeometry(0.17, 12, 12),
-            frontLightMaterial
-        );
-
-        light.position.set(side, 0.8, 4.55);
-        group.add(light);
-    }
-
-    group.position.set(x, 0, z);
-    scene.add(group);
-
-    objects.push({
-        type: "train",
-        mesh: group,
-        width: 1.25
-    });
-}
-
-
-/* =========================
-   七、制作障碍物
-========================= */
-
-function createObstacle(x, z) {
-    const group = new THREE.Group();
-
-    const barrier = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 1.3, 0.7),
-        new THREE.MeshStandardMaterial({
-            color: 0xf59e0b
-        })
-    );
-
-    barrier.position.y = 0.65;
-    group.add(barrier);
-
-    const stripe = new THREE.Mesh(
-        new THREE.BoxGeometry(2.25, 0.18, 0.73),
-        new THREE.MeshStandardMaterial({
-            color: 0xffffff
-        })
-    );
-
-    stripe.position.y = 0.9;
-    group.add(stripe);
-
-    group.position.set(x, 0, z);
-    scene.add(group);
-
-    objects.push({
-        type: "obstacle",
-        mesh: group
-    });
-}
-
-
-/* =========================
-   八、制作道具
-========================= */
-
-function createPower(x, z) {
-    const types = ["magnet", "shield", "boost"];
-    const type = types[Math.floor(Math.random() * types.length)];
-
-    const colors = {
-        magnet: 0x35b8ff,
-        shield: 0x32dd92,
-        boost: 0xff5a31
-    };
-
-    const group = new THREE.Group();
-
-    const ball = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.5, 1),
-        new THREE.MeshStandardMaterial({
-            color: colors[type],
-            emissive: colors[type],
-            emissiveIntensity: 0.4,
-            metalness: 0.4
-        })
-    );
-
-    group.add(ball);
-
-    group.position.set(x, 1.2, z);
-    scene.add(group);
-
-    objects.push({
-        type: type,
-        mesh: group
-    });
-}
-
-
-/* =========================
-   九、生成游戏内容
-========================= */
-
-function spawnCoins() {
-    const selectedLane = Math.floor(Math.random() * 3);
-
-    for (let i = 0; i < 7; i++) {
-        createCoin(
-            lanePositions[selectedLane],
-            -30 - i * 2.2
-        );
-    }
-}
-
-function spawnObstacle() {
-    const selectedLane = Math.floor(Math.random() * 3);
-    const x = lanePositions[selectedLane];
-
-    if (Math.random() < 0.58) {
-        createTrain(x, -85);
-    } else {
-        createObstacle(x, -55);
-    }
-}
-
-function spawnPower() {
-    const selectedLane = Math.floor(Math.random() * 3);
-
-    createPower(
-        lanePositions[selectedLane],
-        -40
-    );
-}
-
-
-/* =========================
-   十、清理物体
-========================= */
-
-function removeObject(index) {
-    scene.remove(objects[index].mesh);
-
-    objects.splice(index, 1);
-}
-
-
-/* =========================
-   十一、玩家移动
-========================= */
-
-function moveLeft() {
-    if (!gameRunning || paused) return;
-
-    lane = Math.max(-1, lane - 1);
-    targetX = lanePositions[lane + 1];
-}
-
-function moveRight() {
-    if (!gameRunning || paused) return;
-
-    lane = Math.min(1, lane + 1);
-    targetX = lanePositions[lane + 1];
-}
-
-function jump() {
-    if (!gameRunning || paused) return;
-
-    if (jumpHeight === 0) {
-        jumpVelocity = 10;
-    }
-}
-
-function togglePause() {
-    if (!gameRunning) return;
-
-    paused = !paused;
-
-    document.getElementById("pauseButton").textContent =
-        paused ? "▶ 继续" : "⏸ 暂停";
-
-    document.getElementById("menu").classList.toggle(
-        "hidden",
-        !paused
-    );
-
-    document.querySelector("h1").textContent =
-        paused ? "游戏暂停" : "3D 金币跑酷";
-
-    document.getElementById("menuText").textContent =
-        paused ? "休息一下，准备继续挑战！" : "";
-}
-
-
-/* =========================
-   十二、键盘控制
-========================= */
-
-window.addEventListener("keydown", function(event) {
-    if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(event.key)) {
-        event.preventDefault();
-    }
-
-    if (event.repeat) return;
-
-    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
-        moveLeft();
-    }
-
-    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
-        moveRight();
-    }
-
-    if (event.key === "ArrowUp" || event.key === " ") {
-        jump();
-    }
-
-    if (event.key.toLowerCase() === "p") {
-        togglePause();
-    }
-});
-
-
-/* =========================
-   十三、手机触屏控制
-========================= */
-
-function bindTouch(id, action) {
-    const button = document.getElementById(id);
-
-    button.addEventListener("pointerdown", function(event) {
-        event.preventDefault();
-        action();
-    });
-}
-
-bindTouch("leftButton", moveLeft);
-bindTouch("rightButton", moveRight);
-bindTouch("jumpButton", jump);
-
-
-/* =========================
-   十四、游戏状态更新
-========================= */
-
-function updateHUD() {
-    document.getElementById("coins").textContent = coins;
-    document.getElementById("score").textContent = score;
-    document.getElementById("distance").textContent =
-        Math.floor(distance);
-
-    document.getElementById("magnetStatus").textContent =
-        magnetTime > 0 ? "🧲 磁铁：" + Math.ceil(magnetTime) + "秒" : "🧲 磁铁：未获得";
-
-    document.getElementById("shieldStatus").textContent =
-        shieldTime > 0 ? "🛡️ 护盾：" + Math.ceil(shieldTime) + "秒" : "🛡️ 护盾：未获得";
-
-    document.getElementById("boostStatus").textContent =
-        boostTime > 0 ? "⚡ 加速：" + Math.ceil(boostTime) + "秒" : "⚡ 加速：未获得";
-}
-
-function activatePower(type) {
-    if (type === "magnet") {
-        magnetTime = 10;
-    }
-
-    if (type === "shield") {
-        shieldTime = 10;
-    }
-
-    if (type === "boost") {
-        boostTime = 6;
-    }
-}
-
-
-/* =========================
-   十五、碰撞检测
-========================= */
-
-function checkCollision(object) {
-    const dx = Math.abs(player.position.x - object.mesh.position.x);
-    const dz = Math.abs(player.position.z - object.mesh.position.z);
-
-    if (object.type === "coin") {
-        return dx < 1 && dz < 1.3 && Math.abs(player.position.y + jumpHeight - 1.1) < 2;
-    }
-
-    if (["magnet", "shield", "boost"].includes(object.type)) {
-        return dx < 1.2 && dz < 1.5;
-    }
-
-    if (object.type === "train") {
-        return dx < 1.65 && dz < 4.5;
-    }
-
-    if (object.type === "obstacle") {
-        return dx < 1.3 && dz < 0.9 && jumpHeight < 1.5;
-    }
-
-    return false;
-}
-
-
-/* =========================
-   十六、排行榜
-========================= */
-
-function saveRecord() {
-    let records = [];
-
-    try {
-        records = JSON.parse(
-            localStorage.getItem("goldRunnerRecords") || "[]"
-        );
-
-        if (!Array.isArray(records)) records = [];
-    } catch (e) {
-        records = [];
-    }
-
-    records.push({
-        score: score,
-        coins: coins,
-        distance: Math.floor(distance),
-        date: new Date().toLocaleDateString()
-    });
-
-    records.sort((a, b) => b.score - a.score);
-    records = records.slice(0, 5);
-
-    try {
-        localStorage.setItem(
-            "goldRunnerRecords",
-            JSON.stringify(records)
-        );
-    } catch (e) {
-        console.warn("无法保存排行榜", e);
-    }
-
-    showRanking();
-}
-
-function showRanking() {
-    let records = [];
-
-    try {
-        records = JSON.parse(
-            localStorage.getItem("goldRunnerRecords") || "[]"
-        );
-
-        if (!Array.isArray(records)) records = [];
-    } catch (e) {
-        records = [];
-    }
-
-    const list = document.getElementById("rankingList");
-
-    if (records.length === 0) {
-        list.textContent = "暂无记录";
-        return;
-    }
-
-    list.innerHTML = "";
-
-    records.forEach((record, index) => {
-        const row = document.createElement("div");
-
-        row.textContent =
-            (index + 1) + ". " +
-            record.score + "分 | " +
-            record.coins + "金币 | " +
-            record.distance + "米";
-
-        list.appendChild(row);
-    });
-}
-
-
-/* =========================
-   十七、游戏结束
-========================= */
-
-function gameOver() {
-    if (!gameRunning) return;
-
-    gameRunning = false;
-    paused = false;
-
-    saveRecord();
-
-    document.getElementById("menu").classList.remove("hidden");
-
-    document.querySelector("h1").textContent = "游戏结束！";
-
-    document.getElementById("menuText").textContent =
-        "本次得分：" + score +
-        "\n收集金币：" + coins +
-        "\n奔跑距离：" + Math.floor(distance) + "米";
-
-    document.getElementById("startButton").textContent =
-        "重新开始";
-
-    document.getElementById("pauseButton").textContent =
-        "⏸ 暂停";
-}
-
-
-/* =========================
-   十八、开始游戏
-========================= */
-
-function startGame() {
-    objects.forEach((obj, index) => {
-        scene.remove(obj.mesh);
-    });
-
-    objects = [];
-
-    lane = 0;
-    targetX = 0;
-
-    player.position.set(0, 0, 3);
-
-    jumpHeight = 0;
-    jumpVelocity = 0;
-
-    distance = 0;
-    coins = 0;
-    score = 0;
-
-    speed = 18;
-
-    magnetTime = 0;
-    shieldTime = 0;
-    boostTime = 0;
-
-    spawnTimer = 1;
-    coinTimer = 0;
-    powerTimer = 5;
-
-    gameRunning = true;
-    paused = false;
-
-    document.getElementById("menu").classList.add("hidden");
-
-    document.getElementById("pauseButton").textContent =
-        "⏸ 暂停";
-
-    updateHUD();
-}
-
-
-/* =========================
-   十九、游戏主循环
-========================= */
-
-function updateGame(delta) {
-    if (!gameRunning || paused) return;
-
-    delta = Math.min(delta, 0.05);
-
-    distance += speed * delta * 0.12;
-
-    score = Math.floor(distance) + coins * 10;
-
-    speed = Math.min(
-        18 + distance * 0.025,
-        35
-    );
-
-    if (boostTime > 0) {
-        boostTime -= delta;
-    }
-
-    if (magnetTime > 0) {
-        magnetTime -= delta;
-    }
-
-    if (shieldTime > 0) {
-        shieldTime -= delta;
-    }
-
-    // 跳跃
-    if (jumpHeight > 0 || jumpVelocity > 0) {
-        jumpVelocity -= 24 * delta;
-        jumpHeight += jumpVelocity * delta;
-
-        if (jumpHeight < 0) {
-            jumpHeight = 0;
-            jumpVelocity = 0;
-        }
-    }
-
-    // 玩家左右移动
-    player.position.x +=
-        (targetX - player.position.x) *
-        Math.min(1, delta * 12);
-
-    player.position.y = jumpHeight;
-
-    // 人物跑步动作
-    const runningTime = performance.now() * 0.012;
-
-    legs[0].rotation.x = Math.sin(runningTime) * 0.65;
-    legs[1].rotation.x = -Math.sin(runningTime) * 0.65;
-
-    arms[0].rotation.x = -Math.sin(runningTime) * 0.55;
-    arms[1].rotation.x = Math.sin(runningTime) * 0.55;
-
-    body.position.y = 1.15 + Math.abs(Math.sin(runningTime)) * 0.05;
-
-    // 摄像机跟随
-    camera.position.x +=
-        (player.position.x * 0.35 - camera.position.x) *
-        delta * 3;
-
-    camera.position.y +=
-        (5.5 + jumpHeight * 0.35 - camera.position.y) *
-        delta * 3;
-
-    camera.position.z = 10;
-
-    camera.lookAt(player.position.x * 0.35, 1.2, -3);
-
-    // 铁路向后移动
-    sleepers.forEach(sleeper => {
-        sleeper.position.z += speed * delta;
-
-        if (sleeper.position.z > 12) {
-            sleeper.position.z -= 300;
-        }
-    });
-
-    // 建筑循环
-    buildings.forEach(building => {
-        building.position.z += speed * delta;
-
-        if (building.position.z > 20) {
-            building.position.z = -150 - Math.random() * 40;
-        }
-    });
-
-    // 生成金币
-    coinTimer -= delta;
-
-    if (coinTimer <= 0) {
-        spawnCoins();
-        coinTimer = 1.5;
-    }
-
-    // 生成障碍
-    spawnTimer -= delta;
-
-    if (spawnTimer <= 0) {
-        spawnObstacle();
-        spawnTimer = Math.max(
-            1.1,
-            2.5 - distance * 0.001
-        );
-    }
-
-    // 生成道具
-    powerTimer -= delta;
-
-    if (powerTimer <= 0) {
-        spawnPower();
-        powerTimer = 8 + Math.random() * 5;
-    }
-
-    // 移动物体和碰撞
-    for (let i = objects.length - 1; i >= 0; i--) {
-        const obj = objects[i];
-
-        obj.mesh.position.z +=
-            speed * delta * (boostTime > 0 ? 1.15 : 1);
-
-        if (obj.type === "coin") {
-            obj.mesh.rotation.y += delta * 3;
-
-            // 磁铁吸引金币
-            if (magnetTime > 0) {
-                const dx = player.position.x - obj.mesh.position.x;
-                const dz = player.position.z - obj.mesh.position.z;
-
-                if (Math.abs(dx) < 9 && Math.abs(dz) < 14) {
-                    obj.mesh.position.x += dx * delta * 5;
-                    obj.mesh.position.z += dz * delta * 4;
-                }
-            }
-        }
-
-        if (["magnet", "shield", "boost"].includes(obj.type)) {
-            obj.mesh.rotation.y += delta * 2;
-            obj.mesh.position.y =
-                1.2 + Math.sin(performance.now() * 0.004) * 0.15;
-        }
-
-        if (checkCollision(obj)) {
-            if (obj.type === "coin") {
-                coins++;
-                removeObject(i);
-                continue;
-            }
-
-            if (["magnet", "shield", "boost"].includes(obj.type)) {
-                activatePower(obj.type);
-                removeObject(i);
-                continue;
-            }
-
-            if (obj.type === "train" || obj.type === "obstacle") {
-                if (shieldTime > 0) {
-                    shieldTime = 0;
-                    removeObject(i);
-                    continue;
-                }
-
-                gameOver();
-                return;
-            }
-        }
-
-        if (obj.mesh.position.z > 14) {
-            removeObject(i);
-        }
-    }
-
-    updateHUD();
-}
-
-
-/* =========================
-   二十、窗口适配
-========================= */
-
-window.addEventListener("resize", function() {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-
-    renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-
-/* =========================
-   二十一、渲染循环
-========================= */
-
-function animate() {
-    requestAnimationFrame(animate);
-
-    const delta = clock.getDelta();
-
-    updateGame(delta);
-
-    renderer.render(scene, camera);
-}
-
-showRanking();
-animate();
-
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 
+<script type="module">
+import * as THREE from "three";
+
+/* =========================
+   游戏变量
+========================= */
+
+let scene,camera,renderer;
+let player,killer;
+let flashlight,killerCone,killerLight,gateLight;
+let started=false,gameOver=false;
+let cameraYaw=0,cameraPitch=.18;
+let flashlightOn=false,hiding=false;
+let repaired=0;
+let repairAmount=0;
+let repairing=null;
+let qteActive=false;
+let qteKey="";
+let qteTimer=0;
+let qteDuration=1.7;
+let qteCooldown=0;
+let palletCooldown=0;
+let killerStun=0;
+let killerMode="patrol";
+let patrolTimer=0;
+let messageTimer=0;
+let noticeTimer=0;
+let heartbeatDistance=999;
+let lastAlert=0;
+
+const clock=new THREE.Clock();
+const keys={};
+const generators=[];
+const trees=[];
+const bushes=[];
+const pallets=[];
+const teammates=[];
+const WORLD=90;
+
+const $=id=>document.getElementById(id);
+const hud=$("hud");
+const message=$("message");
+const progressBox=$("progressBox");
+const progress=$("progress");
+const qteUI=$("qte");
+const qteBar=$("qteBar");
+const redScreen=$("redScreen");
+const heart=$("heart");
+
+/* =========================
+   初始化
+========================= */
+
+function init(){
+
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x07100d);
+ scene.fog=new THREE.FogExp2(0x07100d,.021);
+
+ camera=new THREE.PerspectiveCamera(
+  70,window.innerWidth/window.innerHeight,.1,180
+ );
+
+ renderer=new THREE.WebGLRenderer({
+  canvas:$("game"),antialias:true
+ });
+ renderer.setSize(window.innerWidth,window.innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+ scene.add(new THREE.HemisphereLight(0x82928a,0x10150f,.6));
+
+ const moon=new THREE.DirectionalLight(0x9bb6cf,1);
+ moon.position.set(-25,40,-20);
+ moon.castShadow=true;
+ moon.shadow.mapSize.set(1024,1024);
+ scene.add(moon);
+
+ createGround();
+ createForest();
+ createGenerators();
+ createGate();
+ createPlayer();
+ createTeammates();
+ createKiller();
+ createPallets();
+
+ window.addEventListener("resize",onResize);
+ window.addEventListener("keydown",onKeyDown);
+ window.addEventListener("keyup",onKeyUp);
+
+ $("game").addEventListener("click",()=>{
+  if(started&&!gameOver&&!qteActive){
+   $("game").requestPointerLock?.();
+  }
+ });
+
+ document.addEventListener("mousemove",e=>{
+  if(document.pointerLockElement===$("game")&&started&&!gameOver&&!qteActive){
+   cameraYaw-=e.movementX*.0025;
+   cameraPitch-=e.movementY*.0018;
+   cameraPitch=THREE.MathUtils.clamp(cameraPitch,-.1,.65);
+  }
+ });
+
+ animate();
+}
+
+/* =========================
+   地面
+========================= */
+
+function createGround(){
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(WORLD,WORLD),
+  new THREE.MeshStandardMaterial({color:0x17231b,roughness:1})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ scene.add(ground);
+
+ for(let i=0;i<75;i++){
+  const stone=new THREE.Mesh(
+   new THREE.DodecahedronGeometry(.2+Math.random()*.4),
+   new THREE.MeshStandardMaterial({color:0x303a34})
+  );
+  stone.position.set(
+   (Math.random()-.5)*WORLD,.15,(Math.random()-.5)*WORLD
+  );
+  stone.scale.y=.5;
+  scene.add(stone);
+ }
+}
+
+/* =========================
+   森林
+========================= */
+
+function createForest(){
+
+ const trunkMat=new THREE.MeshStandardMaterial({color:0x34251b});
+ const leafMat=new THREE.MeshStandardMaterial({color:0x10291c});
+
+ for(let i=0;i<105;i++){
+
+  const x=(Math.random()-.5)*82;
+  const z=(Math.random()-.5)*82;
+
+  if(Math.abs(x)<9&&Math.abs(z)<9)continue;
+
+  const group=new THREE.Group();
+  const h=3+Math.random()*3;
+
+  const trunk=new THREE.Mesh(
+   new THREE.CylinderGeometry(.2,.35,h,7),trunkMat
+  );
+  trunk.position.y=h/2;
+  trunk.castShadow=true;
+  group.add(trunk);
+
+  const leaves=new THREE.Mesh(
+   new THREE.ConeGeometry(1.8+Math.random(),h*.75,7),leafMat
+  );
+  leaves.position.y=h*.85;
+  leaves.castShadow=true;
+  group.add(leaves);
+
+  group.position.set(x,0,z);
+  scene.add(group);
+  trees.push({x,z,radius:.65});
+ }
+
+ for(let i=0;i<16;i++){
+
+  const x=(Math.random()-.5)*72;
+  const z=(Math.random()-.5)*72;
+
+  if(Math.abs(x)<10&&Math.abs(z)<10)continue;
+
+  const bush=new THREE.Group();
+
+  for(let j=0;j<5;j++){
+   const leaf=new THREE.Mesh(
+    new THREE.SphereGeometry(.75,7,6),
+    new THREE.MeshStandardMaterial({color:0x173c20})
+   );
+   leaf.position.set(
+    (Math.random()-.5)*1.2,.45+Math.random()*.3,
+    (Math.random()-.5)*1.2
+   );
+   leaf.scale.y=.7;
+   bush.add(leaf);
+  }
+
+  bush.position.set(x,0,z);
+  scene.add(bush);
+  bushes.push({x,z,object:bush});
+ }
+}
+
+/* =========================
+   创建角色
+========================= */
+
+function makeSurvivor(color){
+
+ const group=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.4,.75,4,8),
+  new THREE.MeshStandardMaterial({color,roughness:.9})
+ );
+ body.position.y=1.05;
+ body.castShadow=true;
+ group.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.28,12,10),
+  new THREE.MeshStandardMaterial({color:0xc99b78})
+ );
+ head.position.y=1.85;
+ group.add(head);
+
+ const bag=new THREE.Mesh(
+  new THREE.BoxGeometry(.5,.55,.25),
+  new THREE.MeshStandardMaterial({color:0x171b1e})
+ );
+ bag.position.set(0,1.15,-.35);
+ group.add(bag);
+
+ return group;
+}
+
+function createPlayer(){
+
+ player=makeSurvivor(0x263b4c);
+ scene.add(player);
+ player.position.set(0,0,0);
+
+ flashlight=new THREE.SpotLight(0xe7f2ff,0,25,Math.PI/7,.5,1);
+ flashlight.position.set(0,1.6,.2);
+ flashlight.target.position.set(0,1,5);
+ player.add(flashlight);
+ player.add(flashlight.target);
+}
+
+/* =========================
+   AI队友
+========================= */
+
+function createTeammates(){
+
+ const colors=[0x526b43,0x76564b,0x554d78];
+ const starts=[
+  [-5,3],[5,5],[-5,-5]
+ ];
+
+ for(let i=0;i<3;i++){
+
+  const model=makeSurvivor(colors[i]);
+  model.position.set(starts[i][0],0,starts[i][1]);
+  scene.add(model);
+
+  teammates.push({
+   object:model,
+   x:starts[i][0],
+   z:starts[i][1],
+   target:null,
+   repair:0,
+   down:false,
+   downTimer:0,
+   rescueProgress:0,
+   name:"队友"+(i+1),
+   color:colors[i]
+  });
+ }
+}
+
+function chooseGeneratorForTeammate(member){
+
+ let best=null;
+ let bestDistance=Infinity;
+
+ for(const gen of generators){
+  if(gen.done)continue;
+
+  let occupied=0;
+  for(const other of teammates){
+   if(other!==member&&other.target===gen&&!other.down)occupied++;
+  }
+
+  const d=Math.hypot(member.x-gen.x,member.z-gen.z)+occupied*8;
+
+  if(d<bestDistance){
+   bestDistance=d;
+   best=gen;
+  }
+ }
+
+ return best;
+}
+
+function updateTeammates(dt){
+
+ for(const member of teammates){
+
+  if(member.down){
+   member.downTimer-=dt;
+
+   if(member.downTimer<=0){
+    member.down=false;
+    member.object.visible=true;
+    member.x+=2;
+    member.object.position.set(member.x,0,member.z);
+    showMessage(member.name+"恢复了行动！");
+   }
+   continue;
+  }
+
+  if(!member.target||member.target.done){
+   member.target=chooseGeneratorForTeammate(member);
+  }
+
+  if(!member.target)continue;
+
+  const gen=member.target;
+  const dx=gen.x-member.x;
+  const dz=gen.z-member.z;
+  const d=Math.hypot(dx,dz);
+
+  // 发现杀手靠近时，先逃跑
+  const killerDistance=Math.hypot(
+   member.x-killer.position.x,
+   member.z-killer.position.z
+  );
+
+  if(killerDistance<11){
+   const awayX=member.x-killer.position.x;
+   const awayZ=member.z-killer.position.z;
+   const length=Math.max(.01,Math.hypot(awayX,awayZ));
+
+   member.x+=awayX/length*5*dt;
+   member.z+=awayZ/length*5*dt;
+   member.object.position.set(member.x,0,member.z);
+   member.object.rotation.y=Math.atan2(awayX,awayZ);
+   member.target=null;
+   continue;
+  }
+
+  if(d>2.5){
+   member.x+=dx/d*3.2*dt;
+   member.z+=dz/d*3.2*dt;
+   member.object.rotation.y=Math.atan2(dx,dz);
+   member.object.position.set(member.x,0,member.z);
+  }else{
+   member.repair+=dt*.035;
+
+   if(member.repair>=1){
+    member.repair=0;
+    completeGenerator(gen);
+    member.target=null;
+   }
+  }
+ }
+
+ updateTeamHUD();
+}
+
+function updateTeamHUD(){
+
+ let text="";
+
+ for(const m of teammates){
+  text+=m.name+": "+(m.down?"需要救援":m.target?"正在修理":"寻找目标")+"　";
+ }
+
+ $("team").textContent=text;
+}
+
+/* =========================
+   杀手
+========================= */
+
+function createKiller(){
+
+ killer=new THREE.Group();
+
+ const dark=new THREE.MeshStandardMaterial({color:0x090909});
+ const body=new THREE.Mesh(
+  new THREE.CapsuleGeometry(.52,.95,5,9),dark
+ );
+ body.position.y=1.25;
+ killer.add(body);
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.38,12,10),
+  new THREE.MeshStandardMaterial({color:0x080808,emissive:0x220000})
+ );
+ head.position.y=2.15;
+ killer.add(head);
+
+ const redMat=new THREE.MeshStandardMaterial({
+  color:0x350000,emissive:0xaa0000,emissiveIntensity:1.5
+ });
+
+ for(const side of [-1,1]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(.065,8,8),redMat
+  );
+  eye.position.set(side*.15,2.2,.32);
+  killer.add(eye);
+ }
+
+ const aura=new THREE.PointLight(0xff0000,2.2,9);
+ aura.position.set(0,1.6,0);
+ killer.add(aura);
+
+ killerCone=new THREE.Mesh(
+  new THREE.ConeGeometry(3.7,11,40,1,true),
+  new THREE.MeshBasicMaterial({
+   color:0xff0808,transparent:true,opacity:.2,
+   side:THREE.DoubleSide,depthWrite:false
+  })
+ );
+ killerCone.rotation.x=Math.PI/2;
+ killerCone.position.set(0,1.5,5.5);
+ killer.add(killerCone);
+
+ killerLight=new THREE.SpotLight(0xff1010,3,18,Math.PI/5,.65,1);
+ killerLight.position.set(0,2,0);
+ killerLight.target.position.set(0,0,8);
+ killer.add(killerLight);
+ killer.add(killerLight.target);
+
+ killer.position.set(15,0,15);
+ scene.add(killer);
+}
+
+function updateKiller(dt){
+
+ if(killerStun>0){
+  killerStun-=dt;
+  killerCone.material.opacity=.05;
+  killerLight.intensity=.4;
+  return;
+ }
+
+ const targets=[{
+  object:player,x:player.position.x,z:player.position.z,
+  hidden:hiding,isPlayer:true
+ }];
+
+ for(const m of teammates){
+  if(!m.down){
+   targets.push({
+    object:m.object,x:m.x,z:m.z,hidden:false,member:m
+   });
+  }
+ }
+
+ let target=null;
+ let nearest=Infinity;
+
+ for(const t of targets){
+  const d=Math.hypot(t.x-killer.position.x,t.z-killer.position.z);
+  const range=t.hidden?4:25;
+
+  if(d<range&&d<nearest){
+   nearest=d;
+   target=t;
+  }
+ }
+
+ let targetX,targetZ;
+
+ if(target){
+  killerMode="chase";
+  targetX=target.x;
+  targetZ=target.z;
+ }else{
+  killerMode="patrol";
+  patrolTimer-=dt;
+
+  if(patrolTimer<=0){
+   patrolTimer=4+Math.random()*5;
+   targetX=(Math.random()-.5)*65;
+   targetZ=(Math.random()-.5)*65;
+   killer.userData.patrolX=targetX;
+   killer.userData.patrolZ=targetZ;
+  }
+
+  targetX=killer.userData.patrolX??15;
+  targetZ=killer.userData.patrolZ??15;
+ }
+
+ const dx=targetX-killer.position.x;
+ const dz=targetZ-killer.position.z;
+ const len=Math.hypot(dx,dz);
+
+ if(len>.1){
+  const speed=killerMode==="chase"?3.7:2;
+  killer.position.x+=dx/len*speed*dt;
+  killer.position.z+=dz/len*speed*dt;
+  killer.rotation.y=Math.atan2(dx,dz);
+ }
+
+ killerCone.material.opacity=killerMode==="chase"?.32:.19;
+ killerLight.intensity=killerMode==="chase"?4.5:2.5;
+
+ const playerDistance=Math.hypot(
+  player.position.x-killer.position.x,
+  player.position.z-killer.position.z
+ );
+
+ const danger=THREE.MathUtils.clamp((14-playerDistance)/14,0,1);
+ redScreen.style.opacity=String(danger*.65);
+
+ if(playerDistance<17){
+  heart.style.display="block";
+  heart.classList.add("danger");
+ }else{
+  heart.style.display="none";
+  heart.classList.remove("danger");
+ }
+
+ if(playerDistance<1.65&&!hiding){
+  endGame(false);
+ }
+
+ // AI队友被追上时进入需要救援状态
+ for(const m of teammates){
+  if(m.down)continue;
+
+  const d=Math.hypot(
+   m.x-killer.position.x,
+   m.z-killer.position.z
+  );
+
+  if(d<1.5){
+   m.down=true;
+   m.downTimer=22;
+   m.object.visible=false;
+   m.target=null;
+   showMessage(m.name+"需要救援！靠近后按 E");
+  }
+ }
+
+ // 杀手正在追玩家时更明显地显示红光
+ if(killerMode==="chase"&&playerDistance<12){
+  redScreen.style.opacity=String(Math.max(danger*.65,.3));
+ }
+}
+
+/* =========================
+   发电机
+========================= */
+
+function createGenerators(){
+
+ const positions=[[-23,-20],[23,-18],[-22,22],[22,23]];
+
+ for(const p of positions){
+
+  const group=new THREE.Group();
+  const metal=new THREE.MeshStandardMaterial({
+   color:0x4b5555,metalness:.65,roughness:.6
+  });
+
+  const base=new THREE.Mesh(
+   new THREE.BoxGeometry(2.1,.35,1.5),metal
+  );
+  base.position.y=.35;
+  group.add(base);
+
+  const engine=new THREE.Mesh(
+   new THREE.BoxGeometry(1.4,1.2,.9),
+   new THREE.MeshStandardMaterial({color:0x292d2d})
+  );
+  engine.position.y=1.1;
+  group.add(engine);
+
+  const lamp=new THREE.Mesh(
+   new THREE.SphereGeometry(.12,8,8),
+   new THREE.MeshStandardMaterial({
+    color:0xff2222,emissive:0xff0000,emissiveIntensity:2
+   })
+  );
+  lamp.position.set(0,1.85,.48);
+  group.add(lamp);
+
+  const pipe=new THREE.Mesh(
+   new THREE.CylinderGeometry(.09,.09,1.1,8),metal
+  );
+  pipe.rotation.z=Math.PI/2;
+  pipe.position.set(.7,1.6,0);
+  group.add(pipe);
+
+  group.position.set(p[0],0,p[1]);
+  scene.add(group);
+
+  generators.push({
+   object:group,x:p[0],z:p[1],done:false,lamp
+  });
+ }
+}
+
+function completeGenerator(gen){
+
+ if(gen.done)return;
+
+ gen.done=true;
+ repaired++;
+
+ gen.lamp.material.color.set(0x22ff55);
+ gen.lamp.material.emissive.set(0x00ff33);
+ gen.lamp.material.emissiveIntensity=2;
+
+ $("genCount").textContent=repaired;
+
+ showMessage("发电机修理完成！");
+
+ if(repaired>=4){
+  $("objective").textContent="全部发电机完成！前往北方逃生门";
+  gateLight.color.set(0x22ff55);
+  gateLight.intensity=3;
+ }
+}
+
+/* =========================
+   修理QTE
+========================= */
+
+function startQTE(){
+
+ if(qteActive||qteCooldown>0)return;
+
+ qteActive=true;
+ qteTimer=qteDuration;
+
+ const options=["A","D","W","S","SPACE"];
+ qteKey=options[Math.floor(Math.random()*options.length)];
+
+ $("qteKey").textContent=qteKey==="SPACE"?"空格":qteKey;
+ $("qteHint").textContent="成功：修理进度增加　失败：发出声音";
+ qteUI.style.display="block";
+
+ if(document.pointerLockElement){
+  document.exitPointerLock();
+ }
+}
+
+function finishQTE(success){
+
+ if(!qteActive)return;
+
+ qteActive=false;
+ qteUI.style.display="none";
+ qteCooldown=2.6;
+
+ if(success){
+  repairAmount+=.22;
+  showMessage("QTE成功！修理进度增加！");
+ }else{
+  repairAmount=Math.max(0,repairAmount-.12);
+  showMessage("QTE失败！声音吸引了杀手！");
+  lastAlert=8;
+  killer.userData.alertX=player.position.x;
+  killer.userData.alertZ=player.position.z;
+ }
+
+ progress.style.width=Math.min(100,repairAmount*100)+"%";
+}
+
+function handleQTEInput(code){
+
+ if(!qteActive)return;
+
+ let pressed=code;
+
+ if(code==="Space")pressed="SPACE";
+ else if(code==="KeyA")pressed="A";
+ else if(code==="KeyD")pressed="D";
+ else if(code==="KeyW")pressed="W";
+ else if(code==="KeyS")pressed="S";
+
+ if(pressed===qteKey){
+  finishQTE(true);
+ }else{
+  finishQTE(false);
+ }
+}
+
+/* =========================
+   玩家修理和救援
+========================= */
+
+function updatePlayerInteraction(dt){
+
+ if(hiding)return;
+
+ let nearestGen=null;
+ let genDistance=999;
+
+ for(const gen of generators){
+  if(gen.done)continue;
+
+  const d=Math.hypot(
+   player.position.x-gen.x,
+   player.position.z-gen.z
+  );
+
+  if(d<3.2&&d<genDistance){
+   nearestGen=gen;
+   genDistance=d;
+  }
+ }
+
+ if(keys["KeyE"]&&!qteActive){
+
+  if(nearestGen){
+
+   repairing=nearestGen;
+   repairAmount+=dt*.025;
+
+   progressBox.style.display="block";
+   progress.style.width=Math.min(100,repairAmount*100)+"%";
+
+   qteCooldown-=dt;
+
+   if(qteCooldown<=0){
+    startQTE();
+   }
+
+   if(repairAmount>=1){
+    completeGenerator(nearestGen);
+    repairAmount=0;
+    repairing=null;
+    progressBox.style.display="none";
+   }
+
+   return;
+  }
+
+  // 救援倒地队友
+  for(const m of teammates){
+   if(!m.down)continue;
+
+   const d=Math.hypot(player.position.x-m.x,player.position.z-m.z);
+
+   if(d<3){
+    m.rescueProgress+=dt;
+
+    showMessage("正在救援"+m.name+"……");
+
+    if(m.rescueProgress>=3){
+     m.down=false;
+     m.rescueProgress=0;
+     m.downTimer=0;
+     m.object.visible=true;
+     showMessage("救援成功！"+m.name+"重新加入队伍");
+    }
+    return;
+   }
+  }
+
+ }else{
+
+  if(repairing){
+   repairing=null;
+  }
+
+  progressBox.style.display="none";
+ }
+}
+
+/* =========================
+   木板系统
+========================= */
+
+function createPallets(){
+
+ const positions=[
+  [0,-12],[13,4],[-13,5],
+  [0,27],[29,0],[-29,-3]
+ ];
+
+ for(const p of positions){
+
+  const group=new THREE.Group();
+
+  const wood=new THREE.MeshStandardMaterial({
+   color:0x76502e,roughness:.95
+  });
+
+  for(let i=0;i<3;i++){
+   const board=new THREE.Mesh(
+    new THREE.BoxGeometry(2.3,.22,.18),wood
+   );
+   board.position.set(0,.5+i*.35,0);
+   group.add(board);
+  }
+
+  group.position.set(p[0],0,p[1]);
+  scene.add(group);
+
+  pallets.push({
+   object:group,x:p[0],z:p[1],
+   used:false,dropped:false
+  });
+ }
+}
+
+function dropPallet(){
+
+ if(palletCooldown>0){
+  showMessage("木板还在冷却中");
+  return;
+ }
+
+ if(hiding)return;
+
+ let nearest=null;
+ let best=4.5;
+
+ for(const pallet of pallets){
+  if(pallet.used)continue;
+
+  const d=Math.hypot(
+   player.position.x-pallet.x,
+   player.position.z-pallet.z
+  );
+
+  if(d<best){
+   best=d;
+   nearest=pallet;
+  }
+ }
+
+ if(!nearest){
+  showMessage("附近没有可放倒的木板");
+  return;
+ }
+
+ nearest.used=true;
+ nearest.dropped=true;
+
+ // 木板倒下
+ nearest.object.rotation.x=Math.PI/2;
+ nearest.object.position.y=.15;
+
+ palletCooldown=1.2;
+
+ const killerDistance=Math.hypot(
+  killer.position.x-nearest.x,
+  killer.position.z-nearest.z
+ );
+
+ // 杀手在木板附近时被击晕
+ if(killerDistance<5.5&&killerStun<=0){
+
+  killerStun=5;
+  showMessage("木板击中！杀手眩晕 5 秒！");
+  $("notice").style.display="block";
+  noticeTimer=1.8;
+
+  // 杀手短暂停止追击
+  killerMode="stunned";
+
+ }else{
+  showMessage("你放下了木板！");
+ }
+}
+
+/* =========================
+   逃生门
+========================= */
+
+let gate;
+
+function createGate(){
+
+ gate=new THREE.Group();
+
+ const metal=new THREE.MeshStandardMaterial({
+  color:0x454a4b,metalness:.7,roughness:.5
+ });
+
+ const left=new THREE.Mesh(new THREE.BoxGeometry(.7,4,.5),metal);
+ left.position.set(-3,2,0);
+
+ const right=new THREE.Mesh(new THREE.BoxGeometry(.7,4,.5),metal);
+ right.position.set(3,2,0);
+
+ const top=new THREE.Mesh(new THREE.BoxGeometry(6.7,.6,.5),metal);
+ top.position.y=4;
+
+ const door=new THREE.Mesh(
+  new THREE.BoxGeometry(5.5,3.4,.3),
+  new THREE.MeshStandardMaterial({color:0x252d29})
+ );
+ door.position.y=1.9;
+
+ const sign=new THREE.Mesh(
+  new THREE.BoxGeometry(2,.55,.12),
+  new THREE.MeshStandardMaterial({color:0x450000,emissive:0x990000})
+ );
+ sign.position.set(0,3.4,.35);
+
+ gate.add(door,left,right,top,sign);
+ gate.position.set(0,0,-39);
+ scene.add(gate);
+
+ gateLight=new THREE.PointLight(0xff0000,1,8);
+ gateLight.position.set(0,3,-38);
+ scene.add(gateLight);
+}
+
+function updateGate(){
+
+ if(repaired<4)return;
+
+ const d=Math.hypot(player.position.x,player.position.z+39);
+
+ if(d<5)showMessage("逃生门已经开启！继续向前！");
+
+ if(d<2.5)endGame(true);
+}
+
+/* =========================
+   玩家移动
+========================= */
+
+function updatePlayer(dt){
+
+ if(hiding||qteActive)return;
+
+ let forward=0,side=0;
+
+ if(keys["KeyW"])forward++;
+ if(keys["KeyS"])forward--;
+ if(keys["KeyD"])side++;
+ if(keys["KeyA"])side--;
+
+ if(forward===0&&side===0)return;
+
+ const len=Math.hypot(forward,side);
+ forward/=len;
+ side/=len;
+
+ const sin=Math.sin(cameraYaw);
+ const cos=Math.cos(cameraYaw);
+
+ const dx=sin*forward+cos*side;
+ const dz=cos*forward-sin*side;
+
+ const nx=player.position.x+dx*7*dt;
+ const nz=player.position.z+dz*7*dt;
+ const limit=WORLD/2-3;
+
+ if(Math.abs(nx)<limit)player.position.x=nx;
+ if(Math.abs(nz)<limit)player.position.z=nz;
+
+ player.rotation.y=Math.atan2(dx,dz);
+}
+
+/* =========================
+   躲藏
+========================= */
+
+function toggleHide(){
+
+ if(hiding){
+  hiding=false;
+  player.visible=true;
+  showMessage("你离开了草丛");
+  return;
+ }
+
+ for(const b of bushes){
+  const d=Math.hypot(
+   player.position.x-b.x,player.position.z-b.z
+  );
+
+  if(d<2.4){
+   hiding=true;
+   player.visible=false;
+   showMessage("你藏进了草丛");
+   return;
+  }
+ }
+
+ showMessage("附近没有可以躲藏的草丛");
+}
+
+/* =========================
+   摄像机
+========================= */
+
+function updateCamera(dt){
+
+ const distance=7;
+ const desired=new THREE.Vector3(
+  player.position.x-Math.sin(cameraYaw)*distance,
+  player.position.y+3.6+cameraPitch*3,
+  player.position.z-Math.cos(cameraYaw)*distance
+ );
+
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.3,
+  player.position.z
+ );
+}
+
+/* =========================
+   输入控制
+========================= */
+
+function onKeyDown(e){
+
+ if(["Space","ArrowUp","ArrowDown"].includes(e.code)){
+  e.preventDefault();
+ }
+
+ if(qteActive){
+  if(["KeyA","KeyD","KeyW","KeyS","Space"].includes(e.code)){
+   handleQTEInput(e.code);
+  }
+  return;
+ }
+
+ keys[e.code]=true;
+
+ if(e.code==="KeyF"&&started&&!gameOver){
+  flashlightOn=!flashlightOn;
+  flashlight.intensity=flashlightOn?3.5:0;
+  $("flashState").textContent=flashlightOn?"开启":"关闭";
+ }
+
+ if(e.code==="KeyH"&&started&&!gameOver){
+  toggleHide();
+ }
+
+ if(e.code==="Space"&&started&&!gameOver){
+  dropPallet();
+ }
+}
+
+function onKeyUp(e){
+ keys[e.code]=false;
+}
+
+/* =========================
+   消息
+========================= */
+
+function showMessage(text){
+
+ message.textContent=text;
+ messageTimer=1.8;
+}
+
+function updateMessages(dt){
+
+ if(messageTimer>0){
+  messageTimer-=dt;
+ }else{
+  message.textContent="";
+ }
+
+ if(noticeTimer>0){
+  noticeTimer-=dt;
+ }else{
+  $("notice").style.display="none";
+ }
+
+ if(palletCooldown>0)palletCooldown-=dt;
+ if(qteCooldown>0)qteCooldown-=dt;
+
+ if(qteActive){
+  qteTimer-=dt;
+  qteBar.style.width=Math.max(0,qteTimer/qteDuration*100)+"%";
+
+  if(qteTimer<=0){
+   finishQTE(false);
+  }
+ }
+}
+
+/* =========================
+   结束游戏
+========================= */
+
+function endGame(victory){
+
+ if(gameOver)return;
+
+ gameOver=true;
+ document.exitPointerLock?.();
+
+ $("menu").style.display="flex";
+ $("menu").querySelector("h1").textContent=
+  victory?"成功逃脱":"被杀手抓住了";
+
+ $("menu").querySelector(".subtitle").textContent=
+  victory?"YOU ESCAPED":"GAME OVER";
+
+ $("description").innerHTML=
+  (victory?"你和幸存者成功逃离了森林。":"黑暗吞没了森林，你没能成功逃脱。")+
+  "<br><br>已完成发电机："+repaired+"/4";
+
+ $("startButton").textContent="重新开始";
+ $("status").textContent="点击按钮再次挑战";
+
+ hud.style.display="none";
+ heart.style.display="none";
+ $("controls").style.display="none";
+ $("crosshair").style.display="none";
+ qteUI.style.display="none";
+ progressBox.style.display="none";
+}
+
+/* =========================
+   重置游戏
+========================= */
+
+function resetGame(){
+
+ player.position.set(0,0,0);
+ player.rotation.set(0,0,0);
+ player.visible=true;
+
+ killer.position.set(15,0,15);
+ killer.rotation.set(0,0,0);
+
+ repaired=0;
+ repairAmount=0;
+ repairing=null;
+ qteActive=false;
+ qteCooldown=0;
+ qteTimer=0;
+ palletCooldown=0;
+ killerStun=0;
+ killerMode="patrol";
+ patrolTimer=0;
+ hiding=false;
+ flashlightOn=false;
+ flashlight.intensity=0;
+
+ for(const gen of generators){
+  gen.done=false;
+  gen.lamp.material.color.set(0xff2222);
+  gen.lamp.material.emissive.set(0xff0000);
+ }
+
+ for(const p of pallets){
+  p.used=false;
+  p.dropped=false;
+  p.object.rotation.set(0,0,0);
+  p.object.position.y=0;
+ }
+
+ const starts=[[-5,3],[5,5],[-5,-5]];
+
+ teammates.forEach((m,i)=>{
+  m.x=starts[i][0];
+  m.z=starts[i][1];
+  m.object.position.set(m.x,0,m.z);
+  m.object.visible=true;
+  m.target=null;
+  m.repair=0;
+  m.down=false;
+  m.downTimer=0;
+  m.rescueProgress=0;
+ });
+
+ gateLight.color.set(0xff0000);
+ gateLight.intensity=1;
+
+ $("genCount").textContent="0";
+ $("flashState").textContent="关闭";
+ $("palletCount").textContent="6";
+ $("objective").textContent="寻找并修理发电机";
+
+ redScreen.style.opacity=0;
+ progressBox.style.display="none";
+ heart.style.display="none";
+ qteUI.style.display="none";
+
+ for(const k in keys)keys[k]=false;
+
+ gameOver=false;
+}
+
+/* =========================
+   开始游戏
+========================= */
+
+function startGame(){
+
+ if(!renderer)return;
+
+ resetGame();
+ started=true;
+
+ $("menu").style.display="none";
+ hud.style.display="block";
+ $("controls").style.display="block";
+ $("crosshair").style.display="block";
+
+ showMessage("与你的队友合作，修理全部发电机！");
+}
+
+/* =========================
+   窗口变化
+========================= */
+
+function onResize(){
+
+ if(!camera||!renderer)return;
+
+ camera.aspect=window.innerWidth/window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
+}
+
+/* =========================
+   主循环
+========================= */
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.04);
+
+ if(started&&!gameOver){
+
+  updatePlayer(dt);
+  updateTeammates(dt);
+  updateKiller(dt);
+  updatePlayerInteraction(dt);
+  updateGate();
+  updateCamera(dt);
+  updateMessages(dt);
+
+  $("palletCount").textContent=
+   pallets.filter(p=>!p.used).length;
+ }
+
+ renderer.render(scene,camera);
+}
+
+/* =========================
+   启动
+========================= */
+
+$("startButton").addEventListener("click",startGame);
+
+try{
+ init();
+}catch(error){
+ console.error(error);
+ $("status").textContent=
+  "游戏初始化失败。请检查网络，并使用最新版 Chrome。";
+}
+</script>
 </body>
 </html>
