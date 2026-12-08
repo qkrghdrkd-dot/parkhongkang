@@ -1,0 +1,1060 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深海霸主 - 3D 鲨鱼生存</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #001b32;
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  color: white;
+}
+
+canvas {
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  z-index: 5;
+  width: 260px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(0, 20, 40, 0.75);
+  border: 1px solid rgba(120, 220, 255, 0.3);
+  display: none;
+}
+
+.stat {
+  margin: 9px 0;
+  font-size: 14px;
+}
+
+.bar {
+  height: 12px;
+  background: #183c50;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.2s;
+}
+
+#hungerFill {
+  background: linear-gradient(90deg, #ffb52e, #ff4b35);
+}
+
+#healthFill {
+  background: linear-gradient(90deg, #23e6a0, #00a8ff);
+}
+
+#expFill {
+  background: linear-gradient(90deg, #ffe85c, #ff9c32);
+}
+
+#rightHud {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(0, 20, 40, 0.75);
+  border: 1px solid rgba(120, 220, 255, 0.3);
+  display: none;
+  text-align: right;
+  line-height: 1.9;
+  z-index: 5;
+}
+
+#message {
+  position: fixed;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffe77a;
+  text-shadow: 0 2px 10px black;
+  pointer-events: none;
+  z-index: 8;
+  text-align: center;
+}
+
+#menu, #gameOver {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at center, rgba(0,100,150,.45), rgba(0,8,25,.96));
+}
+
+#gameOver {
+  display: none;
+}
+
+h1 {
+  font-size: clamp(38px, 7vw, 76px);
+  margin: 0 0 12px;
+  color: #76e8ff;
+  text-shadow: 0 0 25px #009dff;
+}
+
+.subtitle {
+  font-size: 17px;
+  color: #c3e9ff;
+  margin-bottom: 28px;
+  line-height: 1.8;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 15px 42px;
+  background: linear-gradient(135deg, #00c8ff, #006bdb);
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(0, 180, 255, .4);
+}
+
+button:hover {
+  filter: brightness(1.2);
+  transform: scale(1.04);
+}
+
+#controls {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  background: rgba(0, 15, 35, .75);
+  border-radius: 12px;
+  color: #d5f3ff;
+  font-size: 13px;
+  text-align: center;
+  display: none;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+#miniHint {
+  font-size: 13px;
+  color: #b7ddeb;
+  margin-top: 20px;
+}
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+
+<body>
+
+<div id="hud">
+  <div><b>🦈 深海霸主</b></div>
+
+  <div class="stat">
+    饥饿值
+    <div class="bar">
+      <div id="hungerFill" class="fill"></div>
+    </div>
+  </div>
+
+  <div class="stat">
+    生命值
+    <div class="bar">
+      <div id="healthFill" class="fill"></div>
+    </div>
+  </div>
+
+  <div class="stat">
+    成长经验
+    <div class="bar">
+      <div id="expFill" class="fill"></div>
+    </div>
+  </div>
+
+  <div class="stat">鲨鱼等级：<b id="level">小型鲨鱼</b></div>
+</div>
+
+<div id="rightHud">
+  <div>🏆 分数：<b id="score">0</b></div>
+  <div>🪙 金币：<b id="coins">0</b></div>
+  <div>🐟 捕食数量：<b id="eaten">0</b></div>
+</div>
+
+<div id="message"></div>
+
+<div id="menu">
+  <h1>深海霸主</h1>
+  <div class="subtitle">
+    进入海洋，成为最强的捕食者<br>
+    捕食、成长、探索深海！
+  </div>
+  <button id="startBtn">开始游戏</button>
+  <div id="miniHint">WASD 移动 · 空格上升 · Ctrl 下降 · Shift 加速</div>
+</div>
+
+<div id="gameOver">
+  <h1>游戏结束</h1>
+  <div class="subtitle" id="finalText">你的海洋冒险结束了</div>
+  <button id="restartBtn">重新开始</button>
+</div>
+
+<div id="controls">
+  WASD 移动　|　空格上升　|　Ctrl 下降　|　Shift 加速
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+/* =========================
+   基础设置
+========================= */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x08769c);
+scene.fog = new THREE.FogExp2(0x08769c, 0.009);
+
+const camera = new THREE.PerspectiveCamera(
+  65,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  500
+);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9beaff, 0x06283b, 2));
+
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-20, 40, 20);
+sun.castShadow = true;
+scene.add(sun);
+
+/* =========================
+   海洋环境
+========================= */
+
+const ocean = new THREE.Mesh(
+  new THREE.PlaneGeometry(500, 500),
+  new THREE.MeshStandardMaterial({
+    color: 0x075c82,
+    roughness: 0.35,
+    metalness: 0.1
+  })
+);
+
+ocean.rotation.x = -Math.PI / 2;
+ocean.position.y = -25;
+scene.add(ocean);
+
+const seaFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(500, 500),
+  new THREE.MeshStandardMaterial({
+    color: 0x174d45,
+    roughness: 1
+  })
+);
+
+seaFloor.rotation.x = -Math.PI / 2;
+seaFloor.position.y = -30;
+scene.add(seaFloor);
+
+/* 海底石头 */
+
+const rockMaterial = new THREE.MeshStandardMaterial({
+  color: 0x526b68,
+  roughness: 1
+});
+
+for (let i = 0; i < 75; i++) {
+  const rock = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(
+      0.8 + Math.random() * 2,
+      0
+    ),
+    rockMaterial
+  );
+
+  rock.position.set(
+    (Math.random() - 0.5) * 200,
+    -28 + Math.random() * 2,
+    (Math.random() - 0.5) * 200
+  );
+
+  rock.scale.y = 0.5 + Math.random();
+  rock.rotation.set(Math.random(), Math.random(), Math.random());
+  scene.add(rock);
+}
+
+/* 海草 */
+
+const seaweedMaterial = new THREE.MeshStandardMaterial({
+  color: 0x16a66a,
+  roughness: 0.8
+});
+
+const seaweeds = [];
+
+for (let i = 0; i < 90; i++) {
+  const group = new THREE.Group();
+
+  const count = 3 + Math.floor(Math.random() * 4);
+
+  for (let j = 0; j < count; j++) {
+    const blade = new THREE.Mesh(
+      new THREE.ConeGeometry(
+        0.25,
+        2 + Math.random() * 3,
+        5
+      ),
+      seaweedMaterial
+    );
+
+    blade.position.set(
+      (Math.random() - 0.5) * 0.8,
+      1 + Math.random(),
+      (Math.random() - 0.5) * 0.8
+    );
+
+    group.add(blade);
+  }
+
+  group.position.set(
+    (Math.random() - 0.5) * 180,
+    -28,
+    (Math.random() - 0.5) * 180
+  );
+
+  scene.add(group);
+  seaweeds.push(group);
+}
+
+/* 气泡 */
+
+const bubbles = [];
+
+const bubbleMaterial = new THREE.MeshBasicMaterial({
+  color: 0x9befff,
+  transparent: true,
+  opacity: 0.55
+});
+
+for (let i = 0; i < 100; i++) {
+  const bubble = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      0.08 + Math.random() * 0.15,
+      8,
+      8
+    ),
+    bubbleMaterial
+  );
+
+  bubble.position.set(
+    (Math.random() - 0.5) * 160,
+    -25 + Math.random() * 45,
+    (Math.random() - 0.5) * 160
+  );
+
+  scene.add(bubble);
+  bubbles.push(bubble);
+}
+
+/* =========================
+   鲨鱼模型
+========================= */
+
+function createShark(color = 0x668b9b) {
+  const shark = new THREE.Group();
+
+  const skin = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.55,
+    metalness: 0.15
+  });
+
+  const belly = new THREE.MeshStandardMaterial({
+    color: 0xd5e5e9,
+    roughness: 0.8
+  });
+
+  // 身体
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 24, 18),
+    skin
+  );
+
+  body.scale.set(0.75, 0.75, 2.1);
+  shark.add(body);
+
+  // 腹部
+  const stomach = new THREE.Mesh(
+    new THREE.SphereGeometry(0.72, 20, 16),
+    belly
+  );
+
+  stomach.scale.set(0.75, 0.35, 1.55);
+  stomach.position.set(0, -0.35, -0.05);
+  shark.add(stomach);
+
+  // 尾巴
+  const tail = new THREE.Mesh(
+    new THREE.ConeGeometry(0.9, 1.6, 4),
+    skin
+  );
+
+  tail.position.z = 2.15;
+  tail.rotation.x = Math.PI / 2;
+  shark.add(tail);
+
+  // 背鳍
+  const fin = new THREE.Mesh(
+    new THREE.ConeGeometry(0.55, 1.3, 4),
+    skin
+  );
+
+  fin.position.set(0, 0.95, 0.2);
+  shark.add(fin);
+
+  // 左右侧鳍
+  for (const side of [-1, 1]) {
+    const sideFin = new THREE.Mesh(
+      new THREE.ConeGeometry(0.35, 1.2, 4),
+      skin
+    );
+
+    sideFin.position.set(side * 0.75, -0.1, 0.1);
+    sideFin.rotation.z = side * Math.PI / 2;
+    sideFin.rotation.x = Math.PI / 2;
+    shark.add(sideFin);
+  }
+
+  // 眼睛
+  const eyeMaterial = new THREE.MeshBasicMaterial({
+    color: 0x050505
+  });
+
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.105, 12, 12),
+      eyeMaterial
+    );
+
+    eye.position.set(side * 0.57, 0.28, -0.9);
+    shark.add(eye);
+  }
+
+  shark.userData.tail = tail;
+  shark.userData.body = body;
+
+  return shark;
+}
+
+const player = createShark(0x718fa0);
+scene.add(player);
+
+player.position.set(0, -7, 0);
+
+/* =========================
+   鱼群模型
+========================= */
+
+const fishList = [];
+
+const fishColors = [
+  0xffbd42,
+  0xff7e68,
+  0x43d5cf,
+  0x91d5ff,
+  0xe8d86b
+];
+
+function createFish(size = 1, color = 0xffbd42) {
+  const fish = new THREE.Group();
+
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.5
+  });
+
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 12, 10),
+    material
+  );
+
+  body.scale.set(0.65, 0.65, 1.1);
+  fish.add(body);
+
+  const tail = new THREE.Mesh(
+    new THREE.ConeGeometry(0.35, 0.65, 4),
+    material
+  );
+
+  tail.position.z = 0.8;
+  tail.rotation.x = Math.PI / 2;
+  fish.add(tail);
+
+  fish.scale.setScalar(size);
+  fish.userData.tail = tail;
+  fish.userData.speed = 1 + Math.random() * 2;
+  fish.userData.phase = Math.random() * 10;
+
+  return fish;
+}
+
+function spawnFish() {
+  const size = 0.35 + Math.random() * 0.8;
+  const color = fishColors[
+    Math.floor(Math.random() * fishColors.length)
+  ];
+
+  const fish = createFish(size, color);
+
+  fish.position.set(
+    (Math.random() - 0.5) * 150,
+    -5 - Math.random() * 18,
+    (Math.random() - 0.5) * 150
+  );
+
+  fish.rotation.y = Math.random() * Math.PI * 2;
+
+  scene.add(fish);
+  fishList.push(fish);
+}
+
+for (let i = 0; i < 55; i++) {
+  spawnFish();
+}
+
+/* =========================
+   危险水母
+========================= */
+
+const jellyfishList = [];
+
+function createJellyfish() {
+  const group = new THREE.Group();
+
+  const jellyMaterial = new THREE.MeshStandardMaterial({
+    color: 0xcc77ff,
+    transparent: true,
+    opacity: 0.8,
+    emissive: 0x551188,
+    emissiveIntensity: 0.5
+  });
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.7, 16, 12),
+    jellyMaterial
+  );
+
+  head.scale.y = 0.7;
+  group.add(head);
+
+  for (let i = 0; i < 6; i++) {
+    const tentacle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.015, 1.2, 6),
+      jellyMaterial
+    );
+
+    tentacle.position.set(
+      Math.cos(i * Math.PI / 3) * 0.4,
+      -0.8,
+      Math.sin(i * Math.PI / 3) * 0.4
+    );
+
+    group.add(tentacle);
+  }
+
+  group.position.set(
+    (Math.random() - 0.5) * 100,
+    -10 - Math.random() * 12,
+    (Math.random() - 0.5) * 100
+  );
+
+  scene.add(group);
+  jellyfishList.push(group);
+}
+
+for (let i = 0; i < 9; i++) {
+  createJellyfish();
+}
+
+/* =========================
+   游戏数据
+========================= */
+
+let running = false;
+
+let hunger = 100;
+let health = 100;
+let exp = 0;
+
+let score = 0;
+let coins = 0;
+let eaten = 0;
+
+let sharkLevel = 1;
+let sharkSize = 1;
+
+let speed = 10;
+let boost = false;
+
+let messageTimer = 0;
+
+const keys = {};
+
+let direction = new THREE.Vector3(0, 0, -1);
+
+/* =========================
+   键盘输入
+========================= */
+
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+
+  if ([
+    "Space",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight"
+  ].includes(e.code)) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  keys[e.code] = false;
+});
+
+/* =========================
+   消息提示
+========================= */
+
+function showMessage(text) {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  messageTimer = 2;
+}
+
+/* =========================
+   吃鱼和成长
+========================= */
+
+function eatFish(fish, index) {
+  const fishSize = fish.scale.x;
+
+  const requiredSize = fishSize > 0.9
+    ? 1.3
+    : fishSize > 0.65
+      ? 0.9
+      : 0.4;
+
+  if (sharkSize < requiredSize) {
+    return;
+  }
+
+  scene.remove(fish);
+  fishList.splice(index, 1);
+
+  eaten++;
+  score += Math.round(50 * fishSize);
+  coins += Math.max(1, Math.round(2 * fishSize));
+
+  hunger = Math.min(100, hunger + 18);
+  health = Math.min(100, health + 3);
+
+  exp += 12 * fishSize;
+
+  showMessage("捕食成功！ +" + Math.round(50 * fishSize));
+
+  if (exp >= 100) {
+    exp -= 100;
+    sharkLevel++;
+
+    sharkSize += 0.15;
+    player.scale.setScalar(sharkSize);
+
+    speed += 0.4;
+
+    showMessage("🦈 鲨鱼成长！等级 " + sharkLevel);
+  }
+}
+
+/* =========================
+   更新 HUD
+========================= */
+
+function updateHUD() {
+  document.getElementById("hungerFill").style.width =
+    hunger + "%";
+
+  document.getElementById("healthFill").style.width =
+    health + "%";
+
+  document.getElementById("expFill").style.width =
+    exp + "%";
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("coins").textContent = coins;
+  document.getElementById("eaten").textContent = eaten;
+
+  const names = [
+    "小型鲨鱼",
+    "成长鲨鱼",
+    "大型鲨鱼",
+    "巨型鲨鱼",
+    "深海霸主"
+  ];
+
+  document.getElementById("level").textContent =
+    names[Math.min(sharkLevel - 1, names.length - 1)];
+}
+
+/* =========================
+   鲨鱼移动
+========================= */
+
+function updatePlayer(delta) {
+  const move = new THREE.Vector3();
+
+  if (keys.KeyW || keys.ArrowUp) move.z -= 1;
+  if (keys.KeyS || keys.ArrowDown) move.z += 1;
+  if (keys.KeyA || keys.ArrowLeft) move.x -= 1;
+  if (keys.KeyD || keys.ArrowRight) move.x += 1;
+
+  if (keys.Space) move.y += 1;
+  if (keys.ControlLeft || keys.ControlRight) move.y -= 1;
+
+  if (move.length() > 0) {
+    move.normalize();
+    direction.lerp(move, Math.min(delta * 5, 1));
+    direction.normalize();
+  }
+
+  boost = !!keys.ShiftLeft || !!keys.ShiftRight;
+
+  const currentSpeed = boost ? speed * 1.8 : speed;
+
+  player.position.addScaledVector(
+    move,
+    currentSpeed * delta
+  );
+
+  player.position.x = THREE.MathUtils.clamp(
+    player.position.x, -95, 95
+  );
+
+  player.position.z = THREE.MathUtils.clamp(
+    player.position.z, -95, 95
+  );
+
+  player.position.y = THREE.MathUtils.clamp(
+    player.position.y, -24, 18
+  );
+
+  if (move.length() > 0.05) {
+    player.rotation.y = Math.atan2(
+      move.x,
+      -move.z
+    );
+  }
+
+  // 尾巴摆动
+  player.userData.tail.rotation.z =
+    Math.sin(performance.now() * 0.012) * 0.25;
+
+  // 加速消耗饥饿值
+  if (boost) {
+    hunger -= delta * 1.8;
+  }
+}
+
+/* =========================
+   鱼群更新
+========================= */
+
+function updateFish(delta) {
+  for (let i = fishList.length - 1; i >= 0; i--) {
+    const fish = fishList[i];
+
+    fish.userData.phase += delta * 3;
+
+    fish.position.x +=
+      Math.sin(fish.userData.phase) *
+      fish.userData.speed * delta;
+
+    fish.position.z +=
+      Math.cos(fish.userData.phase * 0.6) *
+      fish.userData.speed * delta;
+
+    fish.userData.tail.rotation.z =
+      Math.sin(fish.userData.phase * 3) * 0.4;
+
+    const distance = player.position.distanceTo(
+      fish.position
+    );
+
+    if (distance < 2.5 * sharkSize + fish.scale.x) {
+      eatFish(fish, i);
+    }
+  }
+
+  while (fishList.length < 55) {
+    spawnFish();
+  }
+}
+
+/* =========================
+   水母危险
+========================= */
+
+let damageCooldown = 0;
+
+function updateJellyfish(delta) {
+  damageCooldown -= delta;
+
+  jellyfishList.forEach((jelly, index) => {
+    jelly.position.y +=
+      Math.sin(performance.now() * 0.001 + index) *
+      delta * 0.8;
+
+    jelly.rotation.y += delta * 0.5;
+
+    const distance = player.position.distanceTo(
+      jelly.position
+    );
+
+    if (distance < 2.4 * sharkSize && damageCooldown <= 0) {
+      health -= 15;
+      damageCooldown = 1.5;
+
+      showMessage("碰到危险水母！");
+
+      if (health < 0) health = 0;
+    }
+  });
+}
+
+/* =========================
+   摄像机跟随
+========================= */
+
+function updateCamera(delta) {
+  const behind = new THREE.Vector3(
+    0,
+    7,
+    16
+  );
+
+  behind.applyAxisAngle(
+    new THREE.Vector3(0, 1, 0),
+    player.rotation.y
+  );
+
+  const targetPosition = player.position.clone().add(behind);
+
+  camera.position.lerp(
+    targetPosition,
+    Math.min(delta * 3, 1)
+  );
+
+  camera.lookAt(
+    player.position.x,
+    player.position.y,
+    player.position.z
+  );
+}
+
+/* =========================
+   游戏结束
+========================= */
+
+function endGame() {
+  running = false;
+
+  document.getElementById("gameOver").style.display = "flex";
+
+  document.getElementById("finalText").innerHTML =
+    "最终分数：" + score +
+    "<br>捕食数量：" + eaten +
+    "<br>获得金币：" + coins +
+    "<br>达到等级：" + sharkLevel;
+
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("rightHud").style.display = "none";
+  document.getElementById("controls").style.display = "none";
+}
+
+/* =========================
+   开始和重新开始
+========================= */
+
+function startGame() {
+  hunger = 100;
+  health = 100;
+  exp = 0;
+
+  score = 0;
+  coins = 0;
+  eaten = 0;
+
+  sharkLevel = 1;
+  sharkSize = 1;
+  speed = 10;
+
+  player.scale.setScalar(1);
+  player.position.set(0, -7, 0);
+  player.rotation.set(0, 0, 0);
+
+  direction.set(0, 0, -1);
+
+  for (const key in keys) {
+    keys[key] = false;
+  }
+
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("gameOver").style.display = "none";
+
+  document.getElementById("hud").style.display = "block";
+  document.getElementById("rightHud").style.display = "block";
+  document.getElementById("controls").style.display = "block";
+
+  running = true;
+
+  updateHUD();
+}
+
+document.getElementById("startBtn").addEventListener(
+  "click",
+  startGame
+);
+
+document.getElementById("restartBtn").addEventListener(
+  "click",
+  startGame
+);
+
+/* =========================
+   主循环
+========================= */
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const delta = Math.min(clock.getDelta(), 0.04);
+
+  // 环境动画
+  bubbles.forEach((bubble) => {
+    bubble.position.y += delta * 1.2;
+
+    if (bubble.position.y > 20) {
+      bubble.position.y = -25;
+    }
+  });
+
+  seaweeds.forEach((weed, i) => {
+    weed.rotation.z =
+      Math.sin(performance.now() * 0.001 + i) * 0.08;
+  });
+
+  if (running) {
+    updatePlayer(delta);
+    updateFish(delta);
+    updateJellyfish(delta);
+    updateCamera(delta);
+
+    hunger -= delta * 0.8;
+
+    if (hunger <= 0) {
+      hunger = 0;
+      health -= delta * 8;
+    }
+
+    if (health <= 0) {
+      health = 0;
+      endGame();
+    }
+
+    if (messageTimer > 0) {
+      messageTimer -= delta;
+
+      if (messageTimer <= 0) {
+        document.getElementById("message").textContent = "";
+      }
+    }
+
+    updateHUD();
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+/* =========================
+   浏览器尺寸适配
+========================= */
+
+window.addEventListener("resize", () => {
+  camera.aspect =
+    window.innerWidth / window.innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+});
+
+/* =========================
+   加载失败提示
+========================= */
+
+window.addEventListener("error", (event) => {
+  console.error("游戏错误：", event.message);
+});
+
+</script>
+</body>
+</html>
