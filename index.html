@@ -1,823 +1,1252 @@
 
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>사쿠라 - 너와 나의 이야기</title>
+<title>暗夜逃亡 - 3D恐怖生存</title>
+
 <style>
 *{box-sizing:border-box}
-:root{
- --pink:#ff8fc7;
- --purple:#9875df;
- --dark:#241c39;
- --panel:rgba(32,23,51,.88);
-}
 body{
- margin:0;
- min-height:100vh;
- overflow:hidden;
- color:white;
- font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
- background:#29213e;
+    margin:0;
+    overflow:hidden;
+    background:#050807;
+    color:white;
+    font-family:Arial,"Microsoft YaHei",sans-serif;
 }
-button,input{font:inherit}
-button{
- border:1px solid rgba(255,255,255,.35);
- color:white;
- background:linear-gradient(135deg,#a56bcb,#e47eae);
- padding:12px 20px;
- border-radius:12px;
- cursor:pointer;
- transition:.2s;
+#game{display:block;width:100vw;height:100vh}
+#hud{
+    position:fixed;
+    top:15px;
+    left:15px;
+    z-index:5;
+    display:none;
+    background:rgba(0,0,0,.65);
+    border:1px solid #555;
+    border-radius:10px;
+    padding:12px 16px;
+    min-width:220px;
+    line-height:1.8;
 }
-button:hover{filter:brightness(1.17);transform:translateY(-2px)}
-button:disabled{opacity:.4;cursor:not-allowed}
-#game{
- position:relative;
- width:100vw;
- height:100vh;
- overflow:hidden;
- background:
- radial-gradient(ellipse at 50% 30%,rgba(255,205,229,.3),transparent 45%),
- linear-gradient(180deg,#7779ad 0%,#e9a9c5 55%,#443b62 100%);
+#objective{color:#ffd66b;font-weight:bold}
+#heart{
+    position:fixed;
+    top:20px;
+    right:20px;
+    color:#ff2020;
+    font-size:25px;
+    display:none;
+    text-shadow:0 0 15px red;
 }
-#background{
- position:absolute;
- inset:0;
- overflow:hidden;
- background:
- linear-gradient(180deg,transparent 0%,rgba(30,20,50,.25) 100%),
- linear-gradient(90deg,#b9a5c9,#e9c1d4 48%,#9385b9);
+#heart.danger{animation:heartbeat .55s infinite}
+@keyframes heartbeat{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.4)}
 }
-.window{
- position:absolute;
- top:0;
- right:8%;
- width:34%;
- height:58%;
- border:12px solid #f6e3ef;
- border-bottom-width:18px;
- background:
- radial-gradient(circle at 70% 30%,#fff4c5 0 2px,transparent 4px),
- radial-gradient(circle at 30% 55%,#fff 0 2px,transparent 4px),
- radial-gradient(circle at 80% 70%,#ffdbb5 0 2px,transparent 4px),
- linear-gradient(180deg,#343a70,#a17eb0 60%,#f1b8d0);
- box-shadow:0 0 35px #f9c8e5;
+#message{
+    position:fixed;
+    bottom:100px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:18px;
+    text-align:center;
+    text-shadow:0 2px 5px black;
+    pointer-events:none;
 }
-.window:before{
- content:"";
- position:absolute;
- left:50%;
- top:0;
- height:100%;
- width:9px;
- background:#f6e3ef;
+#crosshair{
+    position:fixed;
+    left:50%;
+    top:50%;
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:white;
+    display:none;
+    pointer-events:none;
 }
-.window:after{
- content:"";
- position:absolute;
- top:55%;
- left:0;
- width:100%;
- height:9px;
- background:#f6e3ef;
+#controls{
+    position:fixed;
+    bottom:15px;
+    left:50%;
+    transform:translateX(-50%);
+    display:none;
+    color:#ddd;
+    font-size:13px;
+    background:rgba(0,0,0,.65);
+    padding:9px 15px;
+    border-radius:8px;
+    white-space:nowrap;
 }
-.room{
- position:absolute;
- bottom:0;
- width:100%;
- height:45%;
- background:linear-gradient(180deg,#b88aa9,#695879);
-}
-.shelf{
- position:absolute;
- left:4%;
- bottom:40%;
- width:22%;
- height:20%;
- background:#72516d;
- border:7px solid #e5c6dc;
- border-bottom:12px solid #e5c6dc;
- box-shadow:0 5px 15px #382c4b;
-}
-.shelf:before,.shelf:after{
- content:"";
- position:absolute;
- width:30%;
- height:60%;
- bottom:0;
- background:#e4a6bd;
-}
-.shelf:before{left:10%}
-.shelf:after{right:10%;background:#a3a0d1}
-.bed{
- position:absolute;
- bottom:-10%;
- left:0;
- width:100%;
- height:39%;
- background:linear-gradient(180deg,#e9c3df,#a58ab6);
- border-radius:35% 35% 0 0;
- box-shadow:0 -10px 25px #443454;
-}
-.bed:before{
- content:"";
- position:absolute;
- top:12%;
- left:8%;
- width:30%;
- height:35%;
- border-radius:25px;
- background:#f8e0ed;
- transform:rotate(-5deg);
-}
-.bed:after{
- content:"";
- position:absolute;
- top:12%;
- right:8%;
- width:25%;
- height:38%;
- border-radius:25px;
- background:#c5b2df;
- transform:rotate(5deg);
-}
-#petals{
- position:absolute;
- inset:0;
- pointer-events:none;
- overflow:hidden;
-}
-.petal{
- position:absolute;
- top:-30px;
- color:#ffe0f0;
- font-size:22px;
- animation:fall linear infinite;
- opacity:.75;
-}
-@keyframes fall{
- to{transform:translateY(110vh) rotate(500deg)}
-}
-#character{
- position:absolute;
- z-index:2;
- bottom:13%;
- left:50%;
- transform:translateX(-50%);
- width:min(48vw,490px);
- height:min(76vh,680px);
- display:flex;
- align-items:end;
- justify-content:center;
- filter:drop-shadow(0 10px 20px rgba(32,15,50,.35));
- transition:transform .35s,filter .35s;
-}
-#character svg{height:100%;width:100%;overflow:visible}
-#character.happy{transform:translateX(-50%) scale(1.025)}
-#character.sad{filter:drop-shadow(0 10px 20px rgba(30,10,60,.5)) brightness(.88)}
-#topbar{
- position:absolute;
- z-index:5;
- left:18px;
- right:18px;
- top:15px;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
-}
-.logo{
- font-size:clamp(19px,3vw,30px);
- font-weight:900;
- color:#fff2fb;
- text-shadow:0 0 15px #ff7fc5;
- letter-spacing:2px;
-}
-.stats{
- display:flex;
- gap:10px;
- flex-wrap:wrap;
- justify-content:flex-end;
-}
-.stat{
- background:var(--panel);
- border:1px solid #d89bcf;
- border-radius:12px;
- padding:9px 13px;
- font-size:14px;
+#redScreen{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0;
+    background:radial-gradient(ellipse,transparent 35%,rgba(180,0,0,.65) 100%);
+    transition:opacity .3s;
 }
 #menu{
- position:absolute;
- z-index:6;
- top:85px;
- left:18px;
- display:flex;
- flex-direction:column;
- gap:8px;
+    position:fixed;
+    inset:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:
+      linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.9)),
+      radial-gradient(ellipse at center,#26372d,#050807 75%);
 }
-#menu button{
- min-width:130px;
- text-align:left;
- background:rgba(45,30,70,.75);
- border-color:#e7a5d4;
+.panel{
+    width:min(90%,520px);
+    padding:35px 25px;
+    border:1px solid #6e2929;
+    border-radius:14px;
+    background:rgba(5,8,7,.88);
+    box-shadow:0 0 45px rgba(180,0,0,.18);
 }
-#dialogue{
- position:absolute;
- z-index:7;
- bottom:18px;
- left:2.5%;
- width:95%;
- min-height:205px;
- padding:20px 25px 18px;
- background:var(--panel);
- border:2px solid #eaa4d7;
- border-radius:20px;
- box-shadow:0 0 25px rgba(255,139,211,.25);
+h1{
+    font-size:46px;
+    letter-spacing:8px;
+    color:#e6dddd;
+    text-shadow:0 0 20px #b00000;
+    margin:0 0 10px;
 }
-#speaker{
- display:inline-block;
- padding:6px 20px;
- margin-top:-42px;
- margin-bottom:10px;
- background:linear-gradient(90deg,#8f65b9,#d66ca9);
- border:1px solid #f3b7e1;
- border-radius:15px;
- font-weight:bold;
+.subtitle{color:#aaa;margin-bottom:25px}
+button{
+    border:1px solid #a52a2a;
+    background:#751414;
+    color:white;
+    padding:13px 30px;
+    border-radius:6px;
+    font-size:18px;
+    cursor:pointer;
 }
-#text{
- min-height:70px;
- font-size:clamp(16px,2.1vw,22px);
- line-height:1.75;
- white-space:pre-line;
+button:hover{background:#a32121}
+#description{
+    color:#bbb;
+    font-size:14px;
+    line-height:2;
+    margin:20px 0;
 }
-#choices{
- display:flex;
- flex-wrap:wrap;
- gap:10px;
- margin-top:12px;
+#status{
+    margin-top:15px;
+    color:#ff7777;
+    font-size:14px;
 }
-.choice{
- flex:1 1 220px;
- background:rgba(174,101,173,.3);
- border:1px solid #e3a6d5;
- text-align:left;
-}
-#next{
- position:absolute;
- right:18px;
- bottom:12px;
- padding:7px 20px;
+#progressBox{
+    position:fixed;
+    left:50%;
+    bottom:55px;
+    transform:translateX(-50%);
+    width:260px;
+    display:none;
+    background:#222;
+    border:1px solid #aaa;
+    height:15px;
+    border-radius:10px;
+    overflow:hidden;
 }
 #progress{
- position:absolute;
- bottom:0;
- left:0;
- height:4px;
- width:0;
- background:#ff9bd5;
- transition:width .3s;
-}
-#startScreen,#rankingScreen,#settingsScreen{
- position:absolute;
- z-index:20;
- inset:0;
- display:flex;
- justify-content:center;
- align-items:center;
- background:linear-gradient(135deg,rgba(30,20,55,.96),rgba(113,66,120,.93));
-}
-.screenCard{
- width:min(90%,480px);
- padding:30px;
- text-align:center;
- background:rgba(35,25,55,.92);
- border:1px solid #e7a2d4;
- border-radius:22px;
- box-shadow:0 0 45px rgba(255,133,204,.2);
-}
-.screenCard h1{
- color:#ffb9df;
- font-size:clamp(27px,5vw,42px);
- text-shadow:0 0 15px #f68cc7;
-}
-.screenCard p{color:#e5d5ed;line-height:1.7}
-.screenCard input{
- width:100%;
- padding:14px;
- margin:12px 0;
- border-radius:10px;
- border:1px solid #dc9bce;
- background:#302541;
- color:white;
- outline:none;
-}
-.screenButtons{display:grid;gap:10px;margin-top:15px}
-.screenButtons button{width:100%}
-.secondary{background:#51436c}
-#rankingList{
- text-align:left;
- line-height:2.2;
- padding:10px 20px;
-}
-#rankingList span{float:right;color:#ffacd8}
-#toast{
- position:absolute;
- z-index:30;
- top:20%;
- left:50%;
- transform:translateX(-50%);
- background:#3c2855;
- border:1px solid #f4a7d7;
- padding:12px 22px;
- border-radius:12px;
- opacity:0;
- transition:.25s;
- pointer-events:none;
-}
-#toast.show{opacity:1}
-#endingArt{
- display:none;
- position:absolute;
- z-index:10;
- inset:0;
- background:linear-gradient(135deg,#201b3d,#a35f9b);
- align-items:center;
- justify-content:center;
- flex-direction:column;
- text-align:center;
- padding:20px;
-}
-#endingArt h1{color:#ffc4e5;font-size:42px}
-#endingArt p{font-size:19px;line-height:1.8}
-@media(max-width:650px){
- #menu{top:75px;left:8px}
- #menu button{min-width:95px;padding:8px;font-size:12px}
- .stat{font-size:11px;padding:7px}
- #character{width:75vw;height:60vh;bottom:22%}
- #dialogue{bottom:8px;padding:15px;min-height:190px}
- #text{font-size:16px}
- #choices{gap:6px}
- .choice{flex-basis:100%;padding:9px}
- #next{right:8px;bottom:5px}
+    width:0%;
+    height:100%;
+    background:#e5b94d;
 }
 </style>
 </head>
+
 <body>
+<canvas id="game"></canvas>
 
-<div id="game">
- <div id="background">
-  <div class="window"></div>
-  <div class="shelf"></div>
-  <div class="room"></div>
-  <div class="bed"></div>
- </div>
-
- <div id="petals"></div>
-
- <div id="topbar">
-  <div class="logo">♡ 사쿠라 : 너와 나의 이야기</div>
-  <div class="stats">
-   <div class="stat">💗 호감도 <b id="affection">0</b>%</div>
-   <div class="stat">📖 진행 <b id="chapter">1</b>/5</div>
-  </div>
- </div>
-
- <div id="menu">
-  <button onclick="saveGame()">💾 저장하기</button>
-  <button onclick="loadGame()">📂 불러오기</button>
-  <button onclick="showRanking()">🏆 랭킹</button>
-  <button onclick="showSettings()">⚙ 설정</button>
- </div>
-
- <!-- 오리지널 2D 애니메이션풍 캐릭터 -->
- <div id="character">
-  <svg viewBox="0 0 430 680" xmlns="http://www.w3.org/2000/svg">
-   <defs>
-    <linearGradient id="hair" x2="1" y2="1">
-     <stop stop-color="#302047"/>
-     <stop offset=".5" stop-color="#67446e"/>
-     <stop offset="1" stop-color="#261c3b"/>
-    </linearGradient>
-    <linearGradient id="skin" x2="0" y2="1">
-     <stop stop-color="#fff0df"/>
-     <stop offset="1" stop-color="#eeb9ae"/>
-    </linearGradient>
-    <linearGradient id="uniform" x2="0" y2="1">
-     <stop stop-color="#fff9ff"/>
-     <stop offset="1" stop-color="#d7c6eb"/>
-    </linearGradient>
-   </defs>
-
-   <!-- 머리카락 뒤 -->
-   <path d="M83 220 Q35 40 205 35 Q390 5 365 245
-   Q420 400 360 625 L85 625 Q35 430 83 220Z" fill="url(#hair)"/>
-
-   <!-- 몸통 -->
-   <path d="M105 480 Q120 420 165 410 L270 410
-   Q320 430 340 500 L385 680 L45 680Z" fill="url(#uniform)"/>
-
-   <!-- 목 -->
-   <path d="M177 355 L250 355 L264 440 Q215 480 160 435Z" fill="url(#skin)"/>
-
-   <!-- 얼굴 -->
-   <path d="M105 180 Q105 75 215 78 Q325 80 325 190
-   L305 325 Q275 405 215 410 Q150 395 122 325Z" fill="url(#skin)"/>
-
-   <!-- 귀 -->
-   <ellipse cx="103" cy="265" rx="17" ry="29" fill="#efb9b1"/>
-   <ellipse cx="326" cy="265" rx="17" ry="29" fill="#efb9b1"/>
-
-   <!-- 앞머리 -->
-   <path d="M90 225 Q70 55 205 40 Q345 35 347 180
-   Q320 130 288 126 Q260 190 230 177
-   Q190 205 167 157 Q140 205 90 225Z" fill="url(#hair)"/>
-   <path d="M110 140 Q145 55 195 75 Q160 130 157 210Z" fill="#49315b"/>
-   <path d="M210 70 Q285 50 310 130 Q275 105 250 180Z" fill="#4b315b"/>
-
-   <!-- 눈썹 -->
-   <path d="M135 225 Q160 210 185 225" stroke="#493047" stroke-width="6" fill="none" stroke-linecap="round"/>
-   <path d="M245 225 Q275 208 297 225" stroke="#493047" stroke-width="6" fill="none" stroke-linecap="round"/>
-
-   <!-- 눈 -->
-   <ellipse cx="161" cy="263" rx="24" ry="30" fill="#fff"/>
-   <ellipse cx="273" cy="263" rx="24" ry="30" fill="#fff"/>
-   <ellipse cx="165" cy="265" rx="15" ry="24" fill="#76528c"/>
-   <ellipse cx="269" cy="265" rx="15" ry="24" fill="#76528c"/>
-   <ellipse cx="166" cy="265" rx="8" ry="16" fill="#211b36"/>
-   <ellipse cx="270" cy="265" rx="8" ry="16" fill="#211b36"/>
-   <circle cx="171" cy="255" r="6" fill="#fff"/>
-   <circle cx="275" cy="255" r="6" fill="#fff"/>
-   <path d="M137 242 Q160 220 185 240" stroke="#38253e" stroke-width="5" fill="none"/>
-   <path d="M250 240 Q274 220 297 241" stroke="#38253e" stroke-width="5" fill="none"/>
-
-   <!-- 볼 -->
-   <ellipse cx="133" cy="310" rx="24" ry="10" fill="#f18caa" opacity=".35"/>
-   <ellipse cx="294" cy="310" rx="24" ry="10" fill="#f18caa" opacity=".35"/>
-
-   <!-- 코와 입 -->
-   <path d="M214 285 L207 309 L216 312" stroke="#d18f91" stroke-width="3" fill="none"/>
-   <path d="M192 340 Q215 357 239 339" stroke="#b75f7c" stroke-width="4" fill="none" stroke-linecap="round"/>
-
-   <!-- 옷깃 -->
-   <path d="M170 425 L215 475 L260 425 L280 470 L215 520 L145 470Z"
-   fill="#fff" stroke="#bca4d5" stroke-width="4"/>
-   <path d="M190 465 L215 500 L240 465" fill="#b67aa7"/>
-   <path d="M215 500 L215 565" stroke="#a17ab5" stroke-width="4"/>
-   <circle cx="215" cy="530" r="5" fill="#b77ba8"/>
-   <circle cx="215" cy="558" r="5" fill="#b77ba8"/>
-
-   <!-- 어깨 장식 -->
-   <path d="M120 470 Q90 490 85 540" stroke="#fff" stroke-width="12" fill="none"/>
-   <path d="M310 470 Q345 490 350 540" stroke="#fff" stroke-width="12" fill="none"/>
-
-   <!-- 머리카락 옆 -->
-   <path d="M105 175 Q50 240 80 440 Q90 550 55 625
-   Q125 600 140 480 L130 300Z" fill="url(#hair)"/>
-   <path d="M320 160 Q385 240 350 450 Q345 550 390 620
-   Q310 595 300 475 L315 300Z" fill="url(#hair)"/>
-
-   <!-- 머리핀 -->
-   <path d="M286 160 L310 145" stroke="#ffc2df" stroke-width="7" stroke-linecap="round"/>
-   <circle cx="313" cy="143" r="6" fill="#ffafd5"/>
-  </svg>
- </div>
-
- <div id="dialogue">
-  <div id="speaker">사쿠라 유나 ♡</div>
-  <div id="text">...</div>
-  <div id="choices"></div>
-  <button id="next" onclick="nextDialogue()">다음 ▶</button>
-  <div id="progress"></div>
- </div>
-
- <div id="toast"></div>
-
- <div id="startScreen">
-  <div class="screenCard">
-   <h1>♡ 사쿠라 ♡</h1>
-   <h2>너와 나의 이야기</h2>
-   <p>어느 봄날, 우연히 시작된 특별한 만남.<br>
-   당신의 선택으로 이야기가 달라집니다.</p>
-   <input id="playerName" maxlength="12" placeholder="당신의 이름을 입력하세요">
-   <div class="screenButtons">
-    <button onclick="newGame()">새로운 이야기 시작</button>
-    <button class="secondary" onclick="continueGame()">이어하기</button>
-    <button class="secondary" onclick="showRanking()">랭킹 보기</button>
-   </div>
-   <p style="font-size:12px">Original Visual Novel · Version 1.0</p>
-  </div>
- </div>
-
- <div id="rankingScreen" style="display:none">
-  <div class="screenCard">
-   <h1>🏆 인기 랭킹</h1>
-   <p>이 컴퓨터에 저장된 플레이 기록입니다.</p>
-   <div id="rankingList"></div>
-   <button onclick="closeOverlay()">돌아가기</button>
-  </div>
- </div>
-
- <div id="settingsScreen" style="display:none">
-  <div class="screenCard">
-   <h1>⚙ 설정</h1>
-   <p>배경 음악과 대화 표시 설정</p>
-   <button onclick="toggleMusic()" id="musicButton">🎵 음악 켜기 / 끄기</button>
-   <button class="secondary" onclick="closeOverlay()">돌아가기</button>
-  </div>
- </div>
-
- <div id="endingArt">
-  <h1 id="endingTitle">♡ 특별한 결말 ♡</h1>
-  <p id="endingText"></p>
-  <div style="font-size:75px;margin:15px">🌸 ♡ 🌸</div>
-  <button onclick="restartGame()">처음부터 다시하기</button>
- </div>
+<div id="hud">
+    <div>幸存者：<span id="playerName">你</span></div>
+    <div>发电机：<span id="genCount">0</span> / 4</div>
+    <div id="objective">寻找并修理发电机</div>
+    <div>手电筒：<span id="flashState">关闭</span></div>
+    <div>状态：<span id="playerState">正常</span></div>
 </div>
 
-<script>
-const $=id=>document.getElementById(id);
+<div id="heart">♥ 心跳警告</div>
+<div id="crosshair"></div>
+<div id="message"> </div>
+<div id="controls">WASD 移动　鼠标视角　E 修理　F 手电筒　H 躲藏</div>
+<div id="redScreen"></div>
 
-let playerName="플레이어";
-let affection=0;
-let chapter=1;
-let sceneIndex=0;
-let route="normal";
-let currentChoices=null;
-let musicOn=false;
-let audioContext=null;
-let finished=false;
+<div id="progressBox"><div id="progress"></div></div>
 
-const story=[
- {
-  speaker:"사쿠라 유나",
-  text:"안녕! 혹시... 너도 이 학교에 새로 온 학생이야?",
-  choices:[
-   {text:"응! 오늘 처음 왔어.",aff:5,next:1,face:"happy"},
-   {text:"너는 이 학교 학생이야?",aff:3,next:1},
-   {text:"조금 길을 잃었어...",aff:4,next:1}
-  ]
- },
- {
-  speaker:"사쿠라 유나",
-  text:"그렇구나! 나는 사쿠라 유나야. 잘 부탁해! 앞으로 학교를 같이 구경할래?",
-  choices:[
-   {text:"좋아! 같이 가자.",aff:8,next:2,face:"happy"},
-   {text:"학교를 안내해 줄 수 있어?",aff:5,next:2},
-   {text:"오늘은 혼자 있고 싶어.",aff:-3,next:2}
-  ]
- },
- {
-  speaker:"사쿠라 유나",
-  text:"오늘 날씨 정말 좋다. 저기 벚꽃이 보여? 봄이 오면 항상 저 길을 걷곤 해.",
-  choices:[
-   {text:"정말 예쁜 풍경이네.",aff:7,next:3,face:"happy"},
-   {text:"너와 같이 걸으니까 더 좋다.",aff:10,next:3,face:"happy"},
-   {text:"빨리 교실로 가자!",aff:0,next:3}
-  ]
- },
- {
-  speaker:"사쿠라 유나",
-  text:"헤헤... 오늘 너랑 이야기해서 즐거웠어. 내일도 만날 수 있을까?",
-  choices:[
-   {text:"물론이지! 내일 꼭 만나자.",aff:10,next:4,face:"happy"},
-   {text:"시간이 되면 연락할게.",aff:4,next:4},
-   {text:"아직 잘 모르겠어.",aff:-2,next:4}
-  ]
- },
- {
-  speaker:"사쿠라 유나",
-  text:"내일은 축제가 열리는 날이야! 같이 구경하면 정말 재미있을 것 같아.",
-  choices:[
-   {text:"너와 함께라면 어디든 좋아!",aff:12,next:5,face:"happy"},
-   {text:"축제에서 맛있는 것도 먹자!",aff:7,next:5},
-   {text:"조금 생각해 볼게.",aff:1,next:5}
-  ]
- },
- {
-  speaker:"사쿠라 유나",
-  text:"축제 날이야! 오늘은 특별한 하루가 될 것 같은 기분이 들어.",
-  choices:[
-   {text:"너를 위해 작은 선물을 준비했어.",aff:15,next:6,face:"happy"},
-   {text:"오늘 정말 예쁘다!",aff:10,next:6,face:"happy"},
-   {text:"재미있게 놀아 보자!",aff:6,next:6}
-  ]
- },
- {
-  speaker:"사쿠라 유나",
-  text:"고마워...! 너와 함께한 시간이 정말 소중해. 마지막으로 하고 싶은 말이 있어.",
-  choices:[
-   {text:"앞으로도 계속 함께하자.",aff:15,next:7,face:"happy"},
-   {text:"오늘을 오래 기억할게.",aff:10,next:7},
-   {text:"고마워, 유나.",aff:7,next:7}
-  ]
- }
-];
+<div id="menu">
+    <div class="panel">
+        <h1>暗夜逃亡</h1>
+        <div class="subtitle">NIGHT ESCAPE · 3D HORROR SURVIVAL</div>
+        <div id="description">
+            森林深处，一个危险的追捕者正在寻找你。<br>
+            修理全部 4 台发电机，打开逃生门。<br>
+            小心地面上的红色光芒……杀手就在附近。
+        </div>
+        <button id="startButton">开始游戏</button>
+        <div id="status">建议使用电脑键盘和鼠标游玩</div>
+    </div>
+</div>
 
-function hideScreens(){
- $("startScreen").style.display="none";
- $("rankingScreen").style.display="none";
- $("settingsScreen").style.display="none";
- $("endingArt").style.display="none";
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
 }
-function newGame(){
- playerName=$("playerName").value.trim()||"플레이어";
- affection=0;
- chapter=1;
- sceneIndex=0;
- route="normal";
- finished=false;
- hideScreens();
- $("game").style.display="block";
- renderScene();
- toast("새로운 이야기가 시작됩니다!");
-}
-function continueGame(){
- const saved=localStorage.getItem("sakura_save");
- if(!saved){toast("저장된 데이터가 없습니다.");return;}
- try{
-  const data=JSON.parse(saved);
-  playerName=data.playerName||"플레이어";
-  affection=data.affection||0;
-  chapter=data.chapter||1;
-  sceneIndex=data.sceneIndex||0;
-  route=data.route||"normal";
-  finished=false;
-  hideScreens();
-  renderScene();
-  toast("저장된 이야기를 불러왔습니다.");
- }catch(e){toast("저장 데이터를 읽을 수 없습니다.");}
-}
-function saveGame(){
- const data={playerName,affection,chapter,sceneIndex,route};
- localStorage.setItem("sakura_save",JSON.stringify(data));
- toast("게임이 저장되었습니다!");
-}
-function loadGame(){
- continueGame();
-}
-function renderScene(){
- if(sceneIndex>=story.length){
-  showEnding();
-  return;
- }
- const s=story[sceneIndex];
- $("speaker").textContent=s.speaker;
- $("text").textContent=s.text;
- $("chapter").textContent=chapter;
- $("affection").textContent=affection;
- $("progress").style.width=((sceneIndex+1)/story.length*100)+"%";
- $("choices").innerHTML="";
- currentChoices=s.choices;
- s.choices.forEach((choice,index)=>{
-  const btn=document.createElement("button");
-  btn.className="choice";
-  btn.textContent=(index+1)+". "+choice.text;
-  btn.onclick=()=>choose(index);
-  $("choices").appendChild(btn);
- });
- $("next").style.display="none";
- $("character").className="";
-}
-function choose(index){
- if(!currentChoices)return;
- const choice=currentChoices[index];
- affection=Math.max(0,Math.min(100,affection+choice.aff));
- $("affection").textContent=affection;
- $("character").className=choice.face||"";
- toast(choice.aff>=8?"유나의 호감도가 크게 올랐습니다!":
-       choice.aff<0?"유나가 조금 아쉬워합니다.":"유나의 호감도가 변했습니다.");
- if(sceneIndex===2&&affection>=20)route="close";
- if(sceneIndex===4&&affection>=45)route="festival";
- sceneIndex=choice.next;
- chapter=Math.min(5,Math.floor(sceneIndex/2)+1);
- currentChoices=null;
- $("choices").innerHTML="";
- $("next").style.display="block";
- $("text").textContent=choice.text+"\n\n유나가 당신의 선택을 듣고 미소 짓는다.";
-}
-function nextDialogue(){
- if(currentChoices){
-  toast("먼저 대화 선택지를 골라 주세요.");
-  return;
- }
- if(sceneIndex>=story.length){showEnding();return;}
- renderScene();
-}
-function showEnding(){
- finished=true;
- $("dialogue").style.display="none";
- $("character").style.display="none";
- $("endingArt").style.display="flex";
- let title,text;
- if(affection>=65){
-  title="♡ 함께하는 춤의 결말 ♡";
-  text="유나와 당신은 축제의 마지막 무대에 섰다.\n부드러운 음악이 흐르고 두 사람은 함께 춤을 춘다.\n\n“오늘을 절대 잊지 않을게. 고마워!”";
- }else if(affection>=35){
-  title="🌸 소중한 친구의 결말 🌸";
-  text="유나와 당신은 벚꽃 아래에서 웃으며 인사했다.\n앞으로도 함께할 날들이 많이 남아 있다.";
- }else{
-  title="🌙 새로운 시작의 결말 🌙";
-  text="유나는 조용히 웃으며 손을 흔들었다.\n아직 이야기는 끝나지 않았다. 다음 만남을 기대해 보자.";
- }
- $("endingTitle").textContent=title;
- $("endingText").textContent=text;
- addRanking(playerName,affection,title);
- localStorage.removeItem("sakura_save");
-}
-function restartGame(){
- $("endingArt").style.display="none";
- $("dialogue").style.display="block";
- $("character").style.display="flex";
- sceneIndex=0;chapter=1;affection=0;finished=false;route="normal";
- renderScene();
-}
-function addRanking(name,score,title){
- let list=[];
- try{list=JSON.parse(localStorage.getItem("sakura_ranking")||"[]")}catch(e){}
- list.push({name,score,title});
- list.sort((a,b)=>b.score-a.score);
- localStorage.setItem("sakura_ranking",JSON.stringify(list.slice(0,10)));
-}
-function showRanking(){
- $("startScreen").style.display="none";
- $("settingsScreen").style.display="none";
- $("rankingScreen").style.display="flex";
- const list=JSON.parse(localStorage.getItem("sakura_ranking")||"[]");
- $("rankingList").innerHTML=list.length?list.map((r,i)=>
-  `<div>${i+1}. ${escapeHTML(r.name)} <span>${r.score}점</span></div>`
- ).join(""):"아직 기록이 없습니다.";
-}
-function showSettings(){
- $("startScreen").style.display="none";
- $("rankingScreen").style.display="none";
- $("settingsScreen").style.display="flex";
-}
-function closeOverlay(){
- $("rankingScreen").style.display="none";
- $("settingsScreen").style.display="none";
- if(!finished){
-  $("startScreen").style.display="none";
- }
-}
-function escapeHTML(text){
- return String(text).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function toast(text){
- const el=$("toast");
- el.textContent=text;
- el.classList.add("show");
- setTimeout(()=>el.classList.remove("show"),1800);
+</script>
+
+<script type="module">
+import * as THREE from "three";
+
+/* =========================
+   基础设置
+========================= */
+
+const canvas = document.getElementById("game");
+
+let scene, camera, renderer;
+let player, killer;
+let killerCone, killerLight;
+let flashlight;
+
+let started = false;
+let gameOver = false;
+let won = false;
+
+let cameraYaw = 0;
+let cameraPitch = 0.18;
+
+let playerSpeed = 7;
+let killerSpeed = 3.4;
+
+let repaired = 0;
+let repairing = null;
+let repairAmount = 0;
+
+let flashlightOn = false;
+let hiding = false;
+let heartbeatTimer = 0;
+let messageTimer = 0;
+
+const keys = {};
+const generators = [];
+const trees = [];
+const bushes = [];
+const obstacles = [];
+
+const clock = new THREE.Clock();
+
+const worldSize = 90;
+const playerRadius = 0.65;
+
+const hud = document.getElementById("hud");
+const heart = document.getElementById("heart");
+const message = document.getElementById("message");
+const progressBox = document.getElementById("progressBox");
+const progress = document.getElementById("progress");
+const redScreen = document.getElementById("redScreen");
+
+/* =========================
+   场景初始化
+========================= */
+
+function init(){
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07100d);
+    scene.fog = new THREE.FogExp2(0x07100d,0.021);
+
+    camera = new THREE.PerspectiveCamera(
+        70,
+        window.innerWidth/window.innerHeight,
+        0.1,
+        180
+    );
+
+    renderer = new THREE.WebGLRenderer({
+        canvas:canvas,
+        antialias:true
+    });
+
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const ambient = new THREE.HemisphereLight(
+        0x82928a,
+        0x10150f,
+        0.55
+    );
+    scene.add(ambient);
+
+    const moon = new THREE.DirectionalLight(0x9bb6cf,1.0);
+    moon.position.set(-25,40,-20);
+    moon.castShadow = true;
+    moon.shadow.mapSize.set(1024,1024);
+    scene.add(moon);
+
+    createGround();
+    createForest();
+    createGenerators();
+    createGate();
+    createPlayer();
+    createKiller();
+
+    window.addEventListener("resize",onResize);
+    window.addEventListener("keydown",onKeyDown);
+    window.addEventListener("keyup",onKeyUp);
+
+    canvas.addEventListener("click",()=>{
+        if(started && !gameOver && document.pointerLockElement!==canvas){
+            canvas.requestPointerLock?.();
+        }
+    });
+
+    document.addEventListener("mousemove",event=>{
+        if(document.pointerLockElement===canvas && started && !gameOver){
+            cameraYaw -= event.movementX*0.0025;
+            cameraPitch -= event.movementY*0.0018;
+            cameraPitch = THREE.MathUtils.clamp(cameraPitch,-0.1,0.65);
+        }
+    });
+
+    animate();
 }
 
-// 꽃잎 효과
-for(let i=0;i<18;i++){
- const p=document.createElement("div");
- p.className="petal";
- p.textContent="✿";
- p.style.left=Math.random()*100+"%";
- p.style.animationDuration=(7+Math.random()*9)+"s";
- p.style.animationDelay=(-Math.random()*12)+"s";
- p.style.fontSize=(12+Math.random()*17)+"px";
- $("petals").appendChild(p);
+/* =========================
+   地面
+========================= */
+
+function createGround(){
+
+    const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(worldSize,worldSize),
+        new THREE.MeshStandardMaterial({
+            color:0x17231b,
+            roughness:1
+        })
+    );
+
+    ground.rotation.x=-Math.PI/2;
+    ground.receiveShadow=true;
+    scene.add(ground);
+
+    // 森林中的小石头
+    for(let i=0;i<75;i++){
+        const stone = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(
+                0.2+Math.random()*0.4,
+                0
+            ),
+            new THREE.MeshStandardMaterial({color:0x303a34})
+        );
+
+        stone.position.set(
+            (Math.random()-.5)*worldSize,
+            0.15,
+            (Math.random()-.5)*worldSize
+        );
+
+        stone.scale.y=.5;
+        stone.castShadow=true;
+        scene.add(stone);
+    }
 }
 
-// 간단한 배경 음악: 버튼을 눌러 시작
-let musicTimer=null;
-function toggleMusic(){
- musicOn=!musicOn;
- $("musicButton").textContent=musicOn?"🎵 음악 끄기":"🎵 음악 켜기";
- if(musicOn){
-  try{
-   audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
-   if(audioContext.state==="suspended")audioContext.resume();
-   playSoftTone();
-  }catch(e){toast("이 브라우저에서는 음악을 재생할 수 없습니다.");}
- }else if(musicTimer){
-  clearTimeout(musicTimer);musicTimer=null;
- }
+/* =========================
+   森林和树木
+========================= */
+
+function createForest(){
+
+    const trunkMat = new THREE.MeshStandardMaterial({color:0x34251b});
+    const leafMat = new THREE.MeshStandardMaterial({
+        color:0x10291c,
+        roughness:1
+    });
+
+    for(let i=0;i<105;i++){
+
+        let x=(Math.random()-.5)*82;
+        let z=(Math.random()-.5)*82;
+
+        // 留出地图中心活动空间
+        if(Math.abs(x)<9 && Math.abs(z)<9) continue;
+
+        const group = new THREE.Group();
+
+        const height=3+Math.random()*3;
+
+        const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(.2,.35,height,7),
+            trunkMat
+        );
+        trunk.position.y=height/2;
+        trunk.castShadow=true;
+        group.add(trunk);
+
+        const leaves = new THREE.Mesh(
+            new THREE.ConeGeometry(1.8+Math.random(),height*.75,7),
+            leafMat
+        );
+        leaves.position.y=height*.85;
+        leaves.castShadow=true;
+        group.add(leaves);
+
+        group.position.set(x,0,z);
+        scene.add(group);
+
+        trees.push({
+            x,z,radius:0.65
+        });
+    }
+
+    // 草丛躲藏点
+    for(let i=0;i<16;i++){
+
+        const x=(Math.random()-.5)*72;
+        const z=(Math.random()-.5)*72;
+
+        if(Math.abs(x)<10 && Math.abs(z)<10) continue;
+
+        const bush = new THREE.Group();
+
+        for(let j=0;j<5;j++){
+            const leaf=new THREE.Mesh(
+                new THREE.SphereGeometry(.75,7,6),
+                new THREE.MeshStandardMaterial({color:0x173c20})
+            );
+
+            leaf.position.set(
+                (Math.random()-.5)*1.2,
+                .45+Math.random()*.3,
+                (Math.random()-.5)*1.2
+            );
+
+            leaf.scale.y=.7;
+            bush.add(leaf);
+        }
+
+        bush.position.set(x,0,z);
+        scene.add(bush);
+
+        bushes.push({x,z,object:bush});
+    }
 }
-function playSoftTone(){
- if(!musicOn||!audioContext)return;
- const notes=[523.25,659.25,783.99,659.25,587.33,698.46];
- const now=audioContext.currentTime;
- notes.forEach((freq,i)=>{
-  const osc=audioContext.createOscillator();
-  const gain=audioContext.createGain();
-  osc.type="sine";
-  osc.frequency.value=freq;
-  gain.gain.setValueAtTime(.0001,now+i*.32);
-  gain.gain.exponentialRampToValueAtTime(.045,now+i*.32+.04);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+i*.32+.28);
-  osc.connect(gain);gain.connect(audioContext.destination);
-  osc.start(now+i*.32);
-  osc.stop(now+i*.32+.3);
- });
- musicTimer=setTimeout(playSoftTone,2400);
+
+/* =========================
+   创建幸存者
+========================= */
+
+function createPlayer(){
+
+    player=new THREE.Group();
+
+    const bodyMat=new THREE.MeshStandardMaterial({
+        color:0x263b4c,
+        roughness:.9
+    });
+
+    const skinMat=new THREE.MeshStandardMaterial({
+        color:0xc99b78
+    });
+
+    const body=new THREE.Mesh(
+        new THREE.CapsuleGeometry(.42,.75,4,8),
+        bodyMat
+    );
+    body.position.y=1.05;
+    body.castShadow=true;
+    player.add(body);
+
+    const head=new THREE.Mesh(
+        new THREE.SphereGeometry(.29,12,10),
+        skinMat
+    );
+    head.position.y=1.85;
+    head.castShadow=true;
+    player.add(head);
+
+    const backpack=new THREE.Mesh(
+        new THREE.BoxGeometry(.5,.55,.25),
+        new THREE.MeshStandardMaterial({color:0x171b1e})
+    );
+    backpack.position.set(0,1.15,-.35);
+    player.add(backpack);
+
+    player.position.set(0,0,0);
+    scene.add(player);
+
+    flashlight=new THREE.SpotLight(
+        0xe7f2ff,
+        0,
+        25,
+        Math.PI/7,
+        .5,
+        1
+    );
+
+    flashlight.position.set(0,1.6,.2);
+    flashlight.target.position.set(0,1,5);
+
+    player.add(flashlight);
+    player.add(flashlight.target);
 }
+
+/* =========================
+   创建杀手
+========================= */
+
+function createKiller(){
+
+    killer=new THREE.Group();
+
+    const darkMat=new THREE.MeshStandardMaterial({
+        color:0x090909,
+        roughness:.7
+    });
+
+    const redMat=new THREE.MeshStandardMaterial({
+        color:0x350000,
+        emissive:0xaa0000,
+        emissiveIntensity:1.5
+    });
+
+    const body=new THREE.Mesh(
+        new THREE.CapsuleGeometry(.52,.95,5,9),
+        darkMat
+    );
+    body.position.y=1.25;
+    body.castShadow=true;
+    killer.add(body);
+
+    const head=new THREE.Mesh(
+        new THREE.SphereGeometry(.38,12,10),
+        new THREE.MeshStandardMaterial({
+            color:0x080808,
+            emissive:0x220000
+        })
+    );
+    head.position.y=2.15;
+    killer.add(head);
+
+    // 红色眼睛
+    for(const side of [-1,1]){
+        const eye=new THREE.Mesh(
+            new THREE.SphereGeometry(.065,8,8),
+            redMat
+        );
+        eye.position.set(side*.15,2.2,.32);
+        killer.add(eye);
+    }
+
+    // 杀手红色光环
+    const aura=new THREE.PointLight(0xff0000,2.2,9);
+    aura.position.set(0,1.6,0);
+    killer.add(aura);
+
+    // 地面红色恐惧光锥
+    const coneGeometry=new THREE.ConeGeometry(
+        3.7,
+        11,
+        40,
+        1,
+        true
+    );
+
+    const coneMaterial=new THREE.MeshBasicMaterial({
+        color:0xff0808,
+        transparent:true,
+        opacity:.2,
+        side:THREE.DoubleSide,
+        depthWrite:false
+    });
+
+    killerCone=new THREE.Mesh(coneGeometry,coneMaterial);
+
+    // 锥体尖端朝前方
+    killerCone.rotation.x=Math.PI/2;
+    killerCone.position.set(0,1.5,5.5);
+    killer.add(killerCone);
+
+    killerLight=new THREE.SpotLight(
+        0xff1010,
+        3,
+        18,
+        Math.PI/5,
+        .65,
+        1
+    );
+
+    killerLight.position.set(0,2,0);
+    killerLight.target.position.set(0,0,8);
+
+    killer.add(killerLight);
+    killer.add(killerLight.target);
+
+    killer.position.set(15,0,15);
+    scene.add(killer);
+}
+
+/* =========================
+   发电机
+========================= */
+
+function createGenerators(){
+
+    const positions=[
+        [-23,-20],
+        [23,-18],
+        [-22,22],
+        [22,23]
+    ];
+
+    for(let i=0;i<positions.length;i++){
+
+        const group=new THREE.Group();
+
+        const metal=new THREE.MeshStandardMaterial({
+            color:0x4b5555,
+            metalness:.65,
+            roughness:.6
+        });
+
+        const base=new THREE.Mesh(
+            new THREE.BoxGeometry(2.1,.35,1.5),
+            metal
+        );
+        base.position.y=.35;
+        base.castShadow=true;
+        group.add(base);
+
+        const engine=new THREE.Mesh(
+            new THREE.BoxGeometry(1.4,1.2,.9),
+            new THREE.MeshStandardMaterial({
+                color:0x292d2d
+            })
+        );
+        engine.position.y=1.1;
+        engine.castShadow=true;
+        group.add(engine);
+
+        // 发电机红色指示灯
+        const lamp=new THREE.Mesh(
+            new THREE.SphereGeometry(.12,8,8),
+            new THREE.MeshStandardMaterial({
+                color:0xff2222,
+                emissive:0xff0000,
+                emissiveIntensity:2
+            })
+        );
+        lamp.position.set(0,1.85,.48);
+        group.add(lamp);
+
+        // 小型管道
+        const pipe=new THREE.Mesh(
+            new THREE.CylinderGeometry(.09,.09,1.1,8),
+            metal
+        );
+        pipe.rotation.z=Math.PI/2;
+        pipe.position.set(.7,1.6,0);
+        group.add(pipe);
+
+        group.position.set(positions[i][0],0,positions[i][1]);
+        scene.add(group);
+
+        generators.push({
+            object:group,
+            x:positions[i][0],
+            z:positions[i][1],
+            done:false,
+            lamp
+        });
+    }
+}
+
+/* =========================
+   逃生门
+========================= */
+
+let gate;
+let gateLight;
+
+function createGate(){
+
+    gate=new THREE.Group();
+
+    const metal=new THREE.MeshStandardMaterial({
+        color:0x454a4b,
+        metalness:.7,
+        roughness:.5
+    });
+
+    const left=new THREE.Mesh(
+        new THREE.BoxGeometry(.7,4,.5),
+        metal
+    );
+    left.position.set(-3,2,0);
+
+    const right=new THREE.Mesh(
+        new THREE.BoxGeometry(.7,4,.5),
+        metal
+    );
+    right.position.set(3,2,0);
+
+    const top=new THREE.Mesh(
+        new THREE.BoxGeometry(6.7,.6,.5),
+        metal
+    );
+    top.position.y=4;
+
+    const door=new THREE.Mesh(
+        new THREE.BoxGeometry(5.5,3.4,.3),
+        new THREE.MeshStandardMaterial({
+            color:0x252d29
+        })
+    );
+    door.position.y=1.9;
+    gate.add(door,left,right,top);
+
+    const sign=new THREE.Mesh(
+        new THREE.BoxGeometry(2,.55,.12),
+        new THREE.MeshStandardMaterial({
+            color:0x450000,
+            emissive:0x990000
+        })
+    );
+    sign.position.set(0,3.4,.35);
+    gate.add(sign);
+
+    gate.position.set(0,0,-39);
+    scene.add(gate);
+
+    gateLight=new THREE.PointLight(0xff0000,1,8);
+    gateLight.position.set(0,3,-38);
+    scene.add(gateLight);
+}
+
+/* =========================
+   键盘操作
+========================= */
+
+function onKeyDown(e){
+
+    keys[e.code]=true;
+
+    if(e.code==="KeyF" && started && !gameOver){
+        flashlightOn=!flashlightOn;
+        flashlight.intensity=flashlightOn?3.5:0;
+        document.getElementById("flashState").textContent=
+            flashlightOn?"开启":"关闭";
+    }
+
+    if(e.code==="KeyH" && started && !gameOver){
+        toggleHide();
+    }
+
+    if(e.code==="KeyE" && started && !gameOver){
+        // E键在主循环中持续进行互动
+    }
+}
+
+function onKeyUp(e){
+    keys[e.code]=false;
+}
+
+/* =========================
+   躲藏
+========================= */
+
+function toggleHide(){
+
+    if(hiding){
+        hiding=false;
+        player.visible=true;
+        showMessage("你离开了草丛");
+        return;
+    }
+
+    let nearBush=false;
+
+    for(const b of bushes){
+        const d=Math.hypot(
+            player.position.x-b.x,
+            player.position.z-b.z
+        );
+
+        if(d<2.4){
+            nearBush=true;
+            break;
+        }
+    }
+
+    if(nearBush){
+        hiding=true;
+        player.visible=false;
+        showMessage("你藏进了草丛");
+    }else{
+        showMessage("附近没有可以躲藏的草丛");
+    }
+}
+
+/* =========================
+   玩家移动
+========================= */
+
+function updatePlayer(dt){
+
+    if(hiding) return;
+
+    let forward=0;
+    let side=0;
+
+    if(keys["KeyW"]) forward+=1;
+    if(keys["KeyS"]) forward-=1;
+    if(keys["KeyD"]) side+=1;
+    if(keys["KeyA"]) side-=1;
+
+    if(forward===0 && side===0) return;
+
+    const length=Math.hypot(forward,side);
+    forward/=length;
+    side/=length;
+
+    const sin=Math.sin(cameraYaw);
+    const cos=Math.cos(cameraYaw);
+
+    const dx=sin*forward+cos*side;
+    const dz=cos*forward-sin*side;
+
+    const nextX=player.position.x+dx*playerSpeed*dt;
+    const nextZ=player.position.z+dz*playerSpeed*dt;
+
+    const limit=worldSize/2-3;
+
+    if(Math.abs(nextX)<limit){
+        player.position.x=nextX;
+    }
+
+    if(Math.abs(nextZ)<limit){
+        player.position.z=nextZ;
+    }
+
+    player.rotation.y=Math.atan2(dx,dz);
+}
+
+/* =========================
+   AI杀手
+========================= */
+
+let patrolTarget=new THREE.Vector3(15,0,15);
+let killerMode="patrol";
+let patrolTimer=0;
+
+function updateKiller(dt){
+
+    const dx=player.position.x-killer.position.x;
+    const dz=player.position.z-killer.position.z;
+    const distance=Math.hypot(dx,dz);
+
+    const detectionRange=hiding?4:25;
+
+    if(distance<detectionRange){
+        killerMode="chase";
+    }else{
+        killerMode="patrol";
+    }
+
+    let targetX,targetZ;
+
+    if(killerMode==="chase"){
+        targetX=player.position.x;
+        targetZ=player.position.z;
+    }else{
+
+        patrolTimer-=dt;
+
+        if(patrolTimer<=0 ||
+           Math.hypot(
+             patrolTarget.x-killer.position.x,
+             patrolTarget.z-killer.position.z
+           )<2
+        ){
+            patrolTarget.set(
+                (Math.random()-.5)*65,
+                0,
+                (Math.random()-.5)*65
+            );
+            patrolTimer=5+Math.random()*5;
+        }
+
+        targetX=patrolTarget.x;
+        targetZ=patrolTarget.z;
+    }
+
+    const moveX=targetX-killer.position.x;
+    const moveZ=targetZ-killer.position.z;
+    const len=Math.hypot(moveX,moveZ);
+
+    if(len>.1){
+
+        const speed=killerMode==="chase"?killerSpeed:2.0;
+
+        killer.position.x+=(moveX/len)*speed*dt;
+        killer.position.z+=(moveZ/len)*speed*dt;
+
+        killer.rotation.y=Math.atan2(moveX,moveZ);
+    }
+
+    // 红光随杀手转向
+    killerCone.material.opacity=
+        killerMode==="chase"?.32:.19;
+
+    killerLight.intensity=
+        killerMode==="chase"?4.5:2.5;
+
+    // 距离越近，画面红色警告越明显
+    const danger=THREE.MathUtils.clamp(
+        (14-distance)/14,
+        0,
+        1
+    );
+
+    redScreen.style.opacity=String(danger*.65);
+
+    if(distance<17){
+        heart.style.display="block";
+        heart.classList.add("danger");
+    }else{
+        heart.style.display="none";
+        heart.classList.remove("danger");
+    }
+
+    // 被杀手抓到
+    if(distance<1.65 && !hiding){
+        endGame(false);
+    }
+
+    // 躲藏时，如果杀手走得太近，也可能被发现
+    if(distance<1.6 && hiding){
+        endGame(false);
+    }
+}
+
+/* =========================
+   发电机互动
+========================= */
+
+function updateGenerators(dt){
+
+    let nearest=null;
+    let nearestDistance=999;
+
+    for(const gen of generators){
+
+        const d=Math.hypot(
+            player.position.x-gen.x,
+            player.position.z-gen.z
+        );
+
+        if(!gen.done && d<3.2 && d<nearestDistance){
+            nearest=gen;
+            nearestDistance=d;
+        }
+    }
+
+    if(nearest && keys["KeyE"] && !hiding){
+
+        repairing=nearest;
+        repairAmount+=dt*.14;
+
+        progressBox.style.display="block";
+        progress.style.width=Math.min(100,repairAmount*100)+"%";
+
+        showMessage("正在修理发电机……");
+
+        if(repairAmount>=1){
+
+            nearest.done=true;
+            nearest.lamp.material.color.set(0x22ff55);
+            nearest.lamp.material.emissive.set(0x00ff33);
+            nearest.lamp.material.emissiveIntensity=2;
+
+            repaired++;
+            repairAmount=0;
+            repairing=null;
+
+            progressBox.style.display="none";
+
+            document.getElementById("genCount").textContent=repaired;
+
+            showMessage("发电机修理完成！");
+
+            if(repaired>=4){
+                document.getElementById("objective").textContent=
+                    "全部发电机完成！前往北方逃生门";
+                gateLight.color.set(0x22ff55);
+                gateLight.intensity=3;
+            }
+        }
+
+    }else{
+
+        if(repairing){
+            repairAmount=0;
+            repairing=null;
+        }
+
+        progressBox.style.display="none";
+    }
+}
+
+/* =========================
+   逃生门互动
+========================= */
+
+function updateGate(){
+
+    if(repaired<4) return;
+
+    const d=Math.hypot(
+        player.position.x,
+        player.position.z+39
+    );
+
+    if(d<5){
+        showMessage("逃生门已开启！继续向前！");
+    }
+
+    if(d<2.5){
+        endGame(true);
+    }
+}
+
+/* =========================
+   摄像机
+========================= */
+
+function updateCamera(dt){
+
+    const distance=7;
+    const height=3.6;
+
+    const targetX=
+        player.position.x-Math.sin(cameraYaw)*distance;
+
+    const targetZ=
+        player.position.z-Math.cos(cameraYaw)*distance;
+
+    const targetY=player.position.y+height+
+        cameraPitch*3;
+
+    const desired=new THREE.Vector3(
+        targetX,
+        targetY,
+        targetZ
+    );
+
+    camera.position.lerp(desired,1-Math.pow(.001,dt));
+
+    const lookAt=new THREE.Vector3(
+        player.position.x,
+        player.position.y+1.3,
+        player.position.z
+    );
+
+    camera.lookAt(lookAt);
+}
+
+/* =========================
+   游戏信息
+========================= */
+
+function showMessage(text){
+
+    message.textContent=text;
+    messageTimer=1.5;
+}
+
+function updateMessage(dt){
+
+    if(messageTimer>0){
+        messageTimer-=dt;
+    }else{
+        message.textContent="";
+    }
+}
+
+/* =========================
+   胜利与失败
+========================= */
+
+function endGame(victory){
+
+    if(gameOver) return;
+
+    gameOver=true;
+    won=victory;
+
+    document.exitPointerLock?.();
+
+    const title=victory?"成功逃脱":"被杀手抓住了";
+
+    const description=victory
+        ?"你成功修理了发电机，并逃离了森林。"
+        :"黑暗吞没了森林，你没能成功逃脱。";
+
+    document.getElementById("menu").style.display="flex";
+
+    document.querySelector("#menu h1").textContent=title;
+    document.querySelector("#menu .subtitle").textContent=
+        victory?"YOU ESCAPED":"GAME OVER";
+
+    document.getElementById("description").innerHTML=
+        description+"<br><br>已完成发电机："+repaired+"/4";
+
+    document.getElementById("startButton").textContent="重新开始";
+    document.getElementById("status").textContent=
+        "点击按钮再次挑战";
+
+    hud.style.display="none";
+    heart.style.display="none";
+    document.getElementById("controls").style.display="none";
+    document.getElementById("crosshair").style.display="none";
+}
+
+/* =========================
+   开始和重置
+========================= */
+
+function resetGame(){
+
+    player.position.set(0,0,0);
+    player.rotation.set(0,0,0);
+    player.visible=true;
+
+    killer.position.set(15,0,15);
+    killer.rotation.set(0,0,0);
+
+    repaired=0;
+    repairAmount=0;
+    repairing=null;
+
+    hiding=false;
+    flashlightOn=false;
+
+    flashlight.intensity=0;
+
+    killerMode="patrol";
+    patrolTimer=0;
+
+    cameraYaw=0;
+    cameraPitch=.18;
+
+    for(const gen of generators){
+        gen.done=false;
+        gen.lamp.material.color.set(0xff2222);
+        gen.lamp.material.emissive.set(0xff0000);
+    }
+
+    gateLight.color.set(0xff0000);
+    gateLight.intensity=1;
+
+    document.getElementById("genCount").textContent="0";
+    document.getElementById("flashState").textContent="关闭";
+    document.getElementById("playerState").textContent="正常";
+    document.getElementById("objective").textContent=
+        "寻找并修理发电机";
+
+    redScreen.style.opacity=0;
+    progressBox.style.display="none";
+    heart.style.display="none";
+
+    for(const k in keys) keys[k]=false;
+
+    gameOver=false;
+    won=false;
+}
+
+function startGame(){
+
+    if(!renderer){
+        document.getElementById("status").textContent=
+            "游戏正在初始化，请稍候……";
+        return;
+    }
+
+    resetGame();
+
+    started=true;
+
+    document.getElementById("menu").style.display="none";
+    hud.style.display="block";
+    document.getElementById("controls").style.display="block";
+    document.getElementById("crosshair").style.display="block";
+
+    showMessage("找到 4 台发电机，修理后逃离森林！");
+}
+
+/* =========================
+   主循环
+========================= */
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    const dt=Math.min(clock.getDelta(),.04);
+
+    if(started && !gameOver){
+
+        updatePlayer(dt);
+        updateKiller(dt);
+        updateGenerators(dt);
+        updateGate();
+        updateCamera(dt);
+        updateMessage(dt);
+
+        document.getElementById("playerState").textContent=
+            hiding?"躲藏中":"正常";
+    }
+
+    renderer.render(scene,camera);
+}
+
+/* =========================
+   窗口变化
+========================= */
+
+function onResize(){
+
+    if(!camera || !renderer) return;
+
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth,window.innerHeight);
+}
+
+/* =========================
+   启动游戏
+========================= */
+
+document.getElementById("startButton").addEventListener(
+    "click",
+    startGame
+);
+
+try{
+    init();
+}catch(error){
+    console.error(error);
+    document.getElementById("status").textContent=
+        "游戏初始化失败，请使用最新版 Chrome，并检查网络是否能加载 Three.js。";
+}
+
 </script>
 </body>
 </html>
