@@ -1,510 +1,822 @@
 
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>OPEN WORLD 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사쿠라 - 너와 나의 이야기</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white}
-canvas{display:block}
-#startScreen{
- position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- background:linear-gradient(135deg,#101923,#263b4c,#101923);
+:root{
+ --pink:#ff8fc7;
+ --purple:#9875df;
+ --dark:#241c39;
+ --panel:rgba(32,23,51,.88);
 }
-#startScreen h1{font-size:54px;letter-spacing:8px;margin:0 0 12px}
-#startScreen p{color:#bdcbd5}
+body{
+ margin:0;
+ min-height:100vh;
+ overflow:hidden;
+ color:white;
+ font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+ background:#29213e;
+}
+button,input{font:inherit}
 button{
- border:0;padding:15px 42px;background:#16a085;color:white;
- font-size:20px;border-radius:7px;cursor:pointer;margin-top:20px
+ border:1px solid rgba(255,255,255,.35);
+ color:white;
+ background:linear-gradient(135deg,#a56bcb,#e47eae);
+ padding:12px 20px;
+ border-radius:12px;
+ cursor:pointer;
+ transition:.2s;
 }
-button:hover{background:#1abc9c}
-#hud{display:none;position:fixed;inset:0;pointer-events:none}
-#topLeft{position:absolute;top:18px;left:18px;background:#101820bb;padding:14px 18px;border-radius:8px}
-#topLeft div{margin:5px 0}
-#bottom{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center;
- background:#101820bb;padding:10px 20px;border-radius:8px;min-width:280px}
-#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px}
-#message{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:22px;
- background:#101820cc;padding:12px 20px;border-radius:8px;opacity:0;transition:opacity .2s}
-#help{position:absolute;right:18px;top:18px;text-align:right;line-height:1.7;
- background:#101820bb;padding:12px;border-radius:8px;font-size:13px}
-#loadingError{position:fixed;bottom:10px;left:10px;color:#ffb4a8;background:#300d0d;
- padding:8px;z-index:30;display:none;max-width:90%}
-#ammo{color:#7fffd4;font-weight:bold}
+button:hover{filter:brightness(1.17);transform:translateY(-2px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+#game{
+ position:relative;
+ width:100vw;
+ height:100vh;
+ overflow:hidden;
+ background:
+ radial-gradient(ellipse at 50% 30%,rgba(255,205,229,.3),transparent 45%),
+ linear-gradient(180deg,#7779ad 0%,#e9a9c5 55%,#443b62 100%);
+}
+#background{
+ position:absolute;
+ inset:0;
+ overflow:hidden;
+ background:
+ linear-gradient(180deg,transparent 0%,rgba(30,20,50,.25) 100%),
+ linear-gradient(90deg,#b9a5c9,#e9c1d4 48%,#9385b9);
+}
+.window{
+ position:absolute;
+ top:0;
+ right:8%;
+ width:34%;
+ height:58%;
+ border:12px solid #f6e3ef;
+ border-bottom-width:18px;
+ background:
+ radial-gradient(circle at 70% 30%,#fff4c5 0 2px,transparent 4px),
+ radial-gradient(circle at 30% 55%,#fff 0 2px,transparent 4px),
+ radial-gradient(circle at 80% 70%,#ffdbb5 0 2px,transparent 4px),
+ linear-gradient(180deg,#343a70,#a17eb0 60%,#f1b8d0);
+ box-shadow:0 0 35px #f9c8e5;
+}
+.window:before{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:0;
+ height:100%;
+ width:9px;
+ background:#f6e3ef;
+}
+.window:after{
+ content:"";
+ position:absolute;
+ top:55%;
+ left:0;
+ width:100%;
+ height:9px;
+ background:#f6e3ef;
+}
+.room{
+ position:absolute;
+ bottom:0;
+ width:100%;
+ height:45%;
+ background:linear-gradient(180deg,#b88aa9,#695879);
+}
+.shelf{
+ position:absolute;
+ left:4%;
+ bottom:40%;
+ width:22%;
+ height:20%;
+ background:#72516d;
+ border:7px solid #e5c6dc;
+ border-bottom:12px solid #e5c6dc;
+ box-shadow:0 5px 15px #382c4b;
+}
+.shelf:before,.shelf:after{
+ content:"";
+ position:absolute;
+ width:30%;
+ height:60%;
+ bottom:0;
+ background:#e4a6bd;
+}
+.shelf:before{left:10%}
+.shelf:after{right:10%;background:#a3a0d1}
+.bed{
+ position:absolute;
+ bottom:-10%;
+ left:0;
+ width:100%;
+ height:39%;
+ background:linear-gradient(180deg,#e9c3df,#a58ab6);
+ border-radius:35% 35% 0 0;
+ box-shadow:0 -10px 25px #443454;
+}
+.bed:before{
+ content:"";
+ position:absolute;
+ top:12%;
+ left:8%;
+ width:30%;
+ height:35%;
+ border-radius:25px;
+ background:#f8e0ed;
+ transform:rotate(-5deg);
+}
+.bed:after{
+ content:"";
+ position:absolute;
+ top:12%;
+ right:8%;
+ width:25%;
+ height:38%;
+ border-radius:25px;
+ background:#c5b2df;
+ transform:rotate(5deg);
+}
+#petals{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ overflow:hidden;
+}
+.petal{
+ position:absolute;
+ top:-30px;
+ color:#ffe0f0;
+ font-size:22px;
+ animation:fall linear infinite;
+ opacity:.75;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(500deg)}
+}
+#character{
+ position:absolute;
+ z-index:2;
+ bottom:13%;
+ left:50%;
+ transform:translateX(-50%);
+ width:min(48vw,490px);
+ height:min(76vh,680px);
+ display:flex;
+ align-items:end;
+ justify-content:center;
+ filter:drop-shadow(0 10px 20px rgba(32,15,50,.35));
+ transition:transform .35s,filter .35s;
+}
+#character svg{height:100%;width:100%;overflow:visible}
+#character.happy{transform:translateX(-50%) scale(1.025)}
+#character.sad{filter:drop-shadow(0 10px 20px rgba(30,10,60,.5)) brightness(.88)}
+#topbar{
+ position:absolute;
+ z-index:5;
+ left:18px;
+ right:18px;
+ top:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+.logo{
+ font-size:clamp(19px,3vw,30px);
+ font-weight:900;
+ color:#fff2fb;
+ text-shadow:0 0 15px #ff7fc5;
+ letter-spacing:2px;
+}
+.stats{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ justify-content:flex-end;
+}
+.stat{
+ background:var(--panel);
+ border:1px solid #d89bcf;
+ border-radius:12px;
+ padding:9px 13px;
+ font-size:14px;
+}
+#menu{
+ position:absolute;
+ z-index:6;
+ top:85px;
+ left:18px;
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+#menu button{
+ min-width:130px;
+ text-align:left;
+ background:rgba(45,30,70,.75);
+ border-color:#e7a5d4;
+}
+#dialogue{
+ position:absolute;
+ z-index:7;
+ bottom:18px;
+ left:2.5%;
+ width:95%;
+ min-height:205px;
+ padding:20px 25px 18px;
+ background:var(--panel);
+ border:2px solid #eaa4d7;
+ border-radius:20px;
+ box-shadow:0 0 25px rgba(255,139,211,.25);
+}
+#speaker{
+ display:inline-block;
+ padding:6px 20px;
+ margin-top:-42px;
+ margin-bottom:10px;
+ background:linear-gradient(90deg,#8f65b9,#d66ca9);
+ border:1px solid #f3b7e1;
+ border-radius:15px;
+ font-weight:bold;
+}
+#text{
+ min-height:70px;
+ font-size:clamp(16px,2.1vw,22px);
+ line-height:1.75;
+ white-space:pre-line;
+}
+#choices{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin-top:12px;
+}
+.choice{
+ flex:1 1 220px;
+ background:rgba(174,101,173,.3);
+ border:1px solid #e3a6d5;
+ text-align:left;
+}
+#next{
+ position:absolute;
+ right:18px;
+ bottom:12px;
+ padding:7px 20px;
+}
+#progress{
+ position:absolute;
+ bottom:0;
+ left:0;
+ height:4px;
+ width:0;
+ background:#ff9bd5;
+ transition:width .3s;
+}
+#startScreen,#rankingScreen,#settingsScreen{
+ position:absolute;
+ z-index:20;
+ inset:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:linear-gradient(135deg,rgba(30,20,55,.96),rgba(113,66,120,.93));
+}
+.screenCard{
+ width:min(90%,480px);
+ padding:30px;
+ text-align:center;
+ background:rgba(35,25,55,.92);
+ border:1px solid #e7a2d4;
+ border-radius:22px;
+ box-shadow:0 0 45px rgba(255,133,204,.2);
+}
+.screenCard h1{
+ color:#ffb9df;
+ font-size:clamp(27px,5vw,42px);
+ text-shadow:0 0 15px #f68cc7;
+}
+.screenCard p{color:#e5d5ed;line-height:1.7}
+.screenCard input{
+ width:100%;
+ padding:14px;
+ margin:12px 0;
+ border-radius:10px;
+ border:1px solid #dc9bce;
+ background:#302541;
+ color:white;
+ outline:none;
+}
+.screenButtons{display:grid;gap:10px;margin-top:15px}
+.screenButtons button{width:100%}
+.secondary{background:#51436c}
+#rankingList{
+ text-align:left;
+ line-height:2.2;
+ padding:10px 20px;
+}
+#rankingList span{float:right;color:#ffacd8}
+#toast{
+ position:absolute;
+ z-index:30;
+ top:20%;
+ left:50%;
+ transform:translateX(-50%);
+ background:#3c2855;
+ border:1px solid #f4a7d7;
+ padding:12px 22px;
+ border-radius:12px;
+ opacity:0;
+ transition:.25s;
+ pointer-events:none;
+}
+#toast.show{opacity:1}
+#endingArt{
+ display:none;
+ position:absolute;
+ z-index:10;
+ inset:0;
+ background:linear-gradient(135deg,#201b3d,#a35f9b);
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ text-align:center;
+ padding:20px;
+}
+#endingArt h1{color:#ffc4e5;font-size:42px}
+#endingArt p{font-size:19px;line-height:1.8}
+@media(max-width:650px){
+ #menu{top:75px;left:8px}
+ #menu button{min-width:95px;padding:8px;font-size:12px}
+ .stat{font-size:11px;padding:7px}
+ #character{width:75vw;height:60vh;bottom:22%}
+ #dialogue{bottom:8px;padding:15px;min-height:190px}
+ #text{font-size:16px}
+ #choices{gap:6px}
+ .choice{flex-basis:100%;padding:9px}
+ #next{right:8px;bottom:5px}
+}
 </style>
 </head>
 <body>
 
-<div id="startScreen">
- <h1>OPEN WORLD</h1>
- <p>3D CITY · FREE ROAM · NPC PHYSICS</p>
- <p>第三人称开放世界体验</p>
- <button id="startButton">进入游戏</button>
- <p style="font-size:12px">建议使用电脑浏览器游玩</p>
-</div>
+<div id="game">
+ <div id="background">
+  <div class="window"></div>
+  <div class="shelf"></div>
+  <div class="room"></div>
+  <div class="bed"></div>
+ </div>
 
-<div id="hud">
- <div id="topLeft">
-  <div>🌆 OPEN WORLD</div>
-  <div>任务：<span id="mission">前往绿色任务标记</span></div>
-  <div>状态：<span id="status">自由探索</span></div>
-  <div>能量：<span id="ammo">∞</span></div>
+ <div id="petals"></div>
+
+ <div id="topbar">
+  <div class="logo">♡ 사쿠라 : 너와 나의 이야기</div>
+  <div class="stats">
+   <div class="stat">💗 호감도 <b id="affection">0</b>%</div>
+   <div class="stat">📖 진행 <b id="chapter">1</b>/5</div>
+  </div>
  </div>
- <div id="help">
-  WASD：移动<br>
-  鼠标：转动视角<br>
-  鼠标右键：瞄准视角<br>
-  鼠标左键：发射能量弹<br>
-  E：进入 / 离开汽车<br>
-  空格：跳跃<br>
-  ESC：释放鼠标
+
+ <div id="menu">
+  <button onclick="saveGame()">💾 저장하기</button>
+  <button onclick="loadGame()">📂 불러오기</button>
+  <button onclick="showRanking()">🏆 랭킹</button>
+  <button onclick="showSettings()">⚙ 설정</button>
  </div>
- <div id="crosshair">+</div>
- <div id="message"></div>
- <div id="bottom">点击游戏画面锁定鼠标 · 探索城市</div>
+
+ <!-- 오리지널 2D 애니메이션풍 캐릭터 -->
+ <div id="character">
+  <svg viewBox="0 0 430 680" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="hair" x2="1" y2="1">
+     <stop stop-color="#302047"/>
+     <stop offset=".5" stop-color="#67446e"/>
+     <stop offset="1" stop-color="#261c3b"/>
+    </linearGradient>
+    <linearGradient id="skin" x2="0" y2="1">
+     <stop stop-color="#fff0df"/>
+     <stop offset="1" stop-color="#eeb9ae"/>
+    </linearGradient>
+    <linearGradient id="uniform" x2="0" y2="1">
+     <stop stop-color="#fff9ff"/>
+     <stop offset="1" stop-color="#d7c6eb"/>
+    </linearGradient>
+   </defs>
+
+   <!-- 머리카락 뒤 -->
+   <path d="M83 220 Q35 40 205 35 Q390 5 365 245
+   Q420 400 360 625 L85 625 Q35 430 83 220Z" fill="url(#hair)"/>
+
+   <!-- 몸통 -->
+   <path d="M105 480 Q120 420 165 410 L270 410
+   Q320 430 340 500 L385 680 L45 680Z" fill="url(#uniform)"/>
+
+   <!-- 목 -->
+   <path d="M177 355 L250 355 L264 440 Q215 480 160 435Z" fill="url(#skin)"/>
+
+   <!-- 얼굴 -->
+   <path d="M105 180 Q105 75 215 78 Q325 80 325 190
+   L305 325 Q275 405 215 410 Q150 395 122 325Z" fill="url(#skin)"/>
+
+   <!-- 귀 -->
+   <ellipse cx="103" cy="265" rx="17" ry="29" fill="#efb9b1"/>
+   <ellipse cx="326" cy="265" rx="17" ry="29" fill="#efb9b1"/>
+
+   <!-- 앞머리 -->
+   <path d="M90 225 Q70 55 205 40 Q345 35 347 180
+   Q320 130 288 126 Q260 190 230 177
+   Q190 205 167 157 Q140 205 90 225Z" fill="url(#hair)"/>
+   <path d="M110 140 Q145 55 195 75 Q160 130 157 210Z" fill="#49315b"/>
+   <path d="M210 70 Q285 50 310 130 Q275 105 250 180Z" fill="#4b315b"/>
+
+   <!-- 눈썹 -->
+   <path d="M135 225 Q160 210 185 225" stroke="#493047" stroke-width="6" fill="none" stroke-linecap="round"/>
+   <path d="M245 225 Q275 208 297 225" stroke="#493047" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+   <!-- 눈 -->
+   <ellipse cx="161" cy="263" rx="24" ry="30" fill="#fff"/>
+   <ellipse cx="273" cy="263" rx="24" ry="30" fill="#fff"/>
+   <ellipse cx="165" cy="265" rx="15" ry="24" fill="#76528c"/>
+   <ellipse cx="269" cy="265" rx="15" ry="24" fill="#76528c"/>
+   <ellipse cx="166" cy="265" rx="8" ry="16" fill="#211b36"/>
+   <ellipse cx="270" cy="265" rx="8" ry="16" fill="#211b36"/>
+   <circle cx="171" cy="255" r="6" fill="#fff"/>
+   <circle cx="275" cy="255" r="6" fill="#fff"/>
+   <path d="M137 242 Q160 220 185 240" stroke="#38253e" stroke-width="5" fill="none"/>
+   <path d="M250 240 Q274 220 297 241" stroke="#38253e" stroke-width="5" fill="none"/>
+
+   <!-- 볼 -->
+   <ellipse cx="133" cy="310" rx="24" ry="10" fill="#f18caa" opacity=".35"/>
+   <ellipse cx="294" cy="310" rx="24" ry="10" fill="#f18caa" opacity=".35"/>
+
+   <!-- 코와 입 -->
+   <path d="M214 285 L207 309 L216 312" stroke="#d18f91" stroke-width="3" fill="none"/>
+   <path d="M192 340 Q215 357 239 339" stroke="#b75f7c" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+   <!-- 옷깃 -->
+   <path d="M170 425 L215 475 L260 425 L280 470 L215 520 L145 470Z"
+   fill="#fff" stroke="#bca4d5" stroke-width="4"/>
+   <path d="M190 465 L215 500 L240 465" fill="#b67aa7"/>
+   <path d="M215 500 L215 565" stroke="#a17ab5" stroke-width="4"/>
+   <circle cx="215" cy="530" r="5" fill="#b77ba8"/>
+   <circle cx="215" cy="558" r="5" fill="#b77ba8"/>
+
+   <!-- 어깨 장식 -->
+   <path d="M120 470 Q90 490 85 540" stroke="#fff" stroke-width="12" fill="none"/>
+   <path d="M310 470 Q345 490 350 540" stroke="#fff" stroke-width="12" fill="none"/>
+
+   <!-- 머리카락 옆 -->
+   <path d="M105 175 Q50 240 80 440 Q90 550 55 625
+   Q125 600 140 480 L130 300Z" fill="url(#hair)"/>
+   <path d="M320 160 Q385 240 350 450 Q345 550 390 620
+   Q310 595 300 475 L315 300Z" fill="url(#hair)"/>
+
+   <!-- 머리핀 -->
+   <path d="M286 160 L310 145" stroke="#ffc2df" stroke-width="7" stroke-linecap="round"/>
+   <circle cx="313" cy="143" r="6" fill="#ffafd5"/>
+  </svg>
+ </div>
+
+ <div id="dialogue">
+  <div id="speaker">사쿠라 유나 ♡</div>
+  <div id="text">...</div>
+  <div id="choices"></div>
+  <button id="next" onclick="nextDialogue()">다음 ▶</button>
+  <div id="progress"></div>
+ </div>
+
+ <div id="toast"></div>
+
+ <div id="startScreen">
+  <div class="screenCard">
+   <h1>♡ 사쿠라 ♡</h1>
+   <h2>너와 나의 이야기</h2>
+   <p>어느 봄날, 우연히 시작된 특별한 만남.<br>
+   당신의 선택으로 이야기가 달라집니다.</p>
+   <input id="playerName" maxlength="12" placeholder="당신의 이름을 입력하세요">
+   <div class="screenButtons">
+    <button onclick="newGame()">새로운 이야기 시작</button>
+    <button class="secondary" onclick="continueGame()">이어하기</button>
+    <button class="secondary" onclick="showRanking()">랭킹 보기</button>
+   </div>
+   <p style="font-size:12px">Original Visual Novel · Version 1.0</p>
+  </div>
+ </div>
+
+ <div id="rankingScreen" style="display:none">
+  <div class="screenCard">
+   <h1>🏆 인기 랭킹</h1>
+   <p>이 컴퓨터에 저장된 플레이 기록입니다.</p>
+   <div id="rankingList"></div>
+   <button onclick="closeOverlay()">돌아가기</button>
+  </div>
+ </div>
+
+ <div id="settingsScreen" style="display:none">
+  <div class="screenCard">
+   <h1>⚙ 설정</h1>
+   <p>배경 음악과 대화 표시 설정</p>
+   <button onclick="toggleMusic()" id="musicButton">🎵 음악 켜기 / 끄기</button>
+   <button class="secondary" onclick="closeOverlay()">돌아가기</button>
+  </div>
+ </div>
+
+ <div id="endingArt">
+  <h1 id="endingTitle">♡ 특별한 결말 ♡</h1>
+  <p id="endingText"></p>
+  <div style="font-size:75px;margin:15px">🌸 ♡ 🌸</div>
+  <button onclick="restartGame()">처음부터 다시하기</button>
+ </div>
 </div>
-<div id="loadingError"></div>
 
 <script>
-const startButton=document.getElementById("startButton");
-const startScreen=document.getElementById("startScreen");
-const hud=document.getElementById("hud");
-startButton.addEventListener("click",()=>{
- startScreen.style.display="none";
- hud.style.display="block";
- window.dispatchEvent(new Event("start-open-world"));
-});
-</script>
+const $=id=>document.getElementById(id);
 
-<script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+let playerName="플레이어";
+let affection=0;
+let chapter=1;
+let sceneIndex=0;
+let route="normal";
+let currentChoices=null;
+let musicOn=false;
+let audioContext=null;
+let finished=false;
 
-const errorBox=document.getElementById("loadingError");
-try{
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91b7d0);
-scene.fog=new THREE.Fog(0x91b7d0,100,330);
-
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=false;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x647080,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(60,100,40);
-scene.add(sun);
-
-const clock=new THREE.Clock();
-const keys={};
-let gameStarted=false,aiming=false,inCar=false,jumpVelocity=0;
-let yaw=0,pitch=.12,shotCooldown=0,taskDone=false;
-let ammo=Infinity;
-const raycaster=new THREE.Raycaster();
-const center=new THREE.Vector2(0,0);
-const tempV=new THREE.Vector3();
-
-function mat(color,roughness=1){
- return new THREE.MeshStandardMaterial({color,roughness});
-}
-function box(w,h,d,color,x,y,z,parent=scene){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
- m.position.set(x,y,z);parent.add(m);return m;
-}
-function sphere(r,color,x,y,z,parent=scene){
- const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),mat(color));
- m.position.set(x,y,z);parent.add(m);return m;
-}
-
-// 地面和道路
-const ground=box(600,1,600,0x65765f,0,-.55,0);
-for(let i=-5;i<=5;i++){
- box(13,.08,600,0x30343a,i*42,.02,0);
- box(600,.08,13,0x30343a,0,.02,i*42);
-}
-for(let i=-5;i<=5;i++){
- for(let j=-5;j<=5;j++){
-  if(Math.abs(i)%2===0){
-   box(1,.1,600,0xe6d68a,i*42+7,.08,0);
-  }
-  if(Math.abs(j)%2===0){
-   box(600,.1,1,0xe6d68a,0,.08,j*42+7);
-  }
+const story=[
+ {
+  speaker:"사쿠라 유나",
+  text:"안녕! 혹시... 너도 이 학교에 새로 온 학생이야?",
+  choices:[
+   {text:"응! 오늘 처음 왔어.",aff:5,next:1,face:"happy"},
+   {text:"너는 이 학교 학생이야?",aff:3,next:1},
+   {text:"조금 길을 잃었어...",aff:4,next:1}
+  ]
+ },
+ {
+  speaker:"사쿠라 유나",
+  text:"그렇구나! 나는 사쿠라 유나야. 잘 부탁해! 앞으로 학교를 같이 구경할래?",
+  choices:[
+   {text:"좋아! 같이 가자.",aff:8,next:2,face:"happy"},
+   {text:"학교를 안내해 줄 수 있어?",aff:5,next:2},
+   {text:"오늘은 혼자 있고 싶어.",aff:-3,next:2}
+  ]
+ },
+ {
+  speaker:"사쿠라 유나",
+  text:"오늘 날씨 정말 좋다. 저기 벚꽃이 보여? 봄이 오면 항상 저 길을 걷곤 해.",
+  choices:[
+   {text:"정말 예쁜 풍경이네.",aff:7,next:3,face:"happy"},
+   {text:"너와 같이 걸으니까 더 좋다.",aff:10,next:3,face:"happy"},
+   {text:"빨리 교실로 가자!",aff:0,next:3}
+  ]
+ },
+ {
+  speaker:"사쿠라 유나",
+  text:"헤헤... 오늘 너랑 이야기해서 즐거웠어. 내일도 만날 수 있을까?",
+  choices:[
+   {text:"물론이지! 내일 꼭 만나자.",aff:10,next:4,face:"happy"},
+   {text:"시간이 되면 연락할게.",aff:4,next:4},
+   {text:"아직 잘 모르겠어.",aff:-2,next:4}
+  ]
+ },
+ {
+  speaker:"사쿠라 유나",
+  text:"내일은 축제가 열리는 날이야! 같이 구경하면 정말 재미있을 것 같아.",
+  choices:[
+   {text:"너와 함께라면 어디든 좋아!",aff:12,next:5,face:"happy"},
+   {text:"축제에서 맛있는 것도 먹자!",aff:7,next:5},
+   {text:"조금 생각해 볼게.",aff:1,next:5}
+  ]
+ },
+ {
+  speaker:"사쿠라 유나",
+  text:"축제 날이야! 오늘은 특별한 하루가 될 것 같은 기분이 들어.",
+  choices:[
+   {text:"너를 위해 작은 선물을 준비했어.",aff:15,next:6,face:"happy"},
+   {text:"오늘 정말 예쁘다!",aff:10,next:6,face:"happy"},
+   {text:"재미있게 놀아 보자!",aff:6,next:6}
+  ]
+ },
+ {
+  speaker:"사쿠라 유나",
+  text:"고마워...! 너와 함께한 시간이 정말 소중해. 마지막으로 하고 싶은 말이 있어.",
+  choices:[
+   {text:"앞으로도 계속 함께하자.",aff:15,next:7,face:"happy"},
+   {text:"오늘을 오래 기억할게.",aff:10,next:7},
+   {text:"고마워, 유나.",aff:7,next:7}
+  ]
  }
+];
+
+function hideScreens(){
+ $("startScreen").style.display="none";
+ $("rankingScreen").style.display="none";
+ $("settingsScreen").style.display="none";
+ $("endingArt").style.display="none";
 }
-
-// 城市建筑
-const buildingColors=[0x8a9299,0x9eaaad,0x777f8c,0xb2a99a,0x657887,0x8c8279];
-for(let x=-5;x<=5;x++){
- for(let z=-5;z<=5;z++){
-  if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;
-  const h=10+Math.random()*32;
-  const w=12+Math.random()*8;
-  const d=12+Math.random()*8;
-  const bx=x*42+(Math.random()-.5)*5;
-  const bz=z*42+(Math.random()-.5)*5;
-  const color=buildingColors[Math.floor(Math.random()*buildingColors.length)];
-  box(w,h,d,color,bx,h/2,bz);
-  // 简单窗户
-  for(let yy=4;yy<h-2;yy+=4){
-   for(let xx=-w/2+2;xx<w/2-1;xx+=3){
-    const win=box(1.2,1.6,.08,0x8fc5df,bx+xx,yy,bz+d/2+.05);
-    win.material.emissive=new THREE.Color(0x183448);
-   }
-  }
- }
+function newGame(){
+ playerName=$("playerName").value.trim()||"플레이어";
+ affection=0;
+ chapter=1;
+ sceneIndex=0;
+ route="normal";
+ finished=false;
+ hideScreens();
+ $("game").style.display="block";
+ renderScene();
+ toast("새로운 이야기가 시작됩니다!");
 }
-
-// 树木
-for(let i=0;i<85;i++){
- const x=(Math.random()-.5)*390,z=(Math.random()-.5)*390;
- if(Math.abs(x%42)<9||Math.abs(z%42)<9)continue;
- box(.7,3,.7,0x76533a,x,1.5,z);
- sphere(2.3,0x32734a,x,4,z);
+function continueGame(){
+ const saved=localStorage.getItem("sakura_save");
+ if(!saved){toast("저장된 데이터가 없습니다.");return;}
+ try{
+  const data=JSON.parse(saved);
+  playerName=data.playerName||"플레이어";
+  affection=data.affection||0;
+  chapter=data.chapter||1;
+  sceneIndex=data.sceneIndex||0;
+  route=data.route||"normal";
+  finished=false;
+  hideScreens();
+  renderScene();
+  toast("저장된 이야기를 불러왔습니다.");
+ }catch(e){toast("저장 데이터를 읽을 수 없습니다.");}
 }
-
-// 路灯
-for(let i=-4;i<=4;i++){
- for(let j=-4;j<=4;j++){
-  if(Math.abs(i)%2===0&&Math.abs(j)%2===0)continue;
-  const x=i*42+10,z=j*42+10;
-  box(.25,6,.25,0x343a40,x,3,z);
-  box(2,.2,.6,0x343a40,x+0.8,6,z);
-  const lamp=sphere(.3,0xfff1b5,x+1.5,5.8,z);
-  lamp.material.emissive=new THREE.Color(0xffd36b);
- }
+function saveGame(){
+ const data={playerName,affection,chapter,sceneIndex,route};
+ localStorage.setItem("sakura_save",JSON.stringify(data));
+ toast("게임이 저장되었습니다!");
 }
-
-// 角色模型
-function createCharacter(color=0x3478c7){
- const g=new THREE.Group();
- const body=box(1,1.5,.55,color,0,1.65,0,g);
- const head=sphere(.38,0xe5bd9c,0,2.65,0,g);
- const armL=box(.28,1,.3,color,-.72,1.7,0,g);
- const armR=box(.28,1,.3,color,.72,1.7,0,g);
- const legL=box(.35,1,.4,0x202b38,-.27,.5,0,g);
- const legR=box(.35,1,.4,0x202b38,.27,.5,0,g);
- g.userData.parts=[body,head,armL,armR,legL,legR];
- g.userData.baseColor=color;
- scene.add(g);
- return g;
+function loadGame(){
+ continueGame();
 }
-
-const player=createCharacter(0x2779c9);
-player.position.set(0,0,0);
-player.userData.speed=0;
-
-// NPC
-const npcs=[];
-for(let i=0;i<18;i++){
- const npc=createCharacter([0xb56c43,0x477d64,0x8763a5,0xb0a14e][i%4]);
- npc.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);
- npc.userData.isNPC=true;
- npc.userData.walkAngle=Math.random()*Math.PI*2;
- npc.userData.walkTimer=0;
- npc.userData.ragdoll=false;
- npc.userData.parts=[];
- npcs.push(npc);
-}
-
-// 汽车
-function createCar(x,z,color=0xc33b35){
- const g=new THREE.Group();
- box(2.6,.8,5,color,0,.9,0,g);
- box(2.1,.8,2.3,0x9cc2d0,0,1.65,-.3,g);
- for(const wx of [-1.35,1.35]){
-  for(const wz of [-1.6,1.6]){
-   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,14),mat(0x151515));
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(wx,.48,wz);
-   g.add(wheel);
-  }
- }
- g.position.set(x,0,z);
- scene.add(g);
- return g;
-}
-const cars=[createCar(8,5),createCar(45,-20,0x2877b8),createCar(-40,45,0x2f9b68)];
-let currentCar=null;
-let carSpeed=0;
-
-// 任务标记
-const marker=new THREE.Group();
-const markerRing=new THREE.Mesh(new THREE.TorusGeometry(2,.18,8,30),mat(0x22ff88));
-markerRing.rotation.x=Math.PI/2;
-marker.add(markerRing);
-const markerBeam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,5,8),
- new THREE.MeshBasicMaterial({color:0x22ff88,transparent:true,opacity:.5}));
-markerBeam.position.y=2.5;marker.add(markerBeam);
-marker.position.set(25,0,-25);scene.add(marker);
-
-// 射击特效：虚构能量脉冲
-const pulses=[];
-function firePulse(){
- if(!gameStarted||shotCooldown>0)return;
- shotCooldown=.28;
- const direction=new THREE.Vector3();
- camera.getWorldDirection(direction);
- const origin=camera.position.clone();
- const end=origin.clone().add(direction.multiplyScalar(100));
- const lineGeo=new THREE.BufferGeometry().setFromPoints([origin,end]);
- const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0x69f7ff}));
- scene.add(line);
- pulses.push({line,time:.09});
-
- raycaster.setFromCamera(center,camera);
- const targets=[];
- for(const npc of npcs){
-  if(npc.userData.ragdoll)continue;
-  const p=npc.position.clone().add(new THREE.Vector3(0,1.4,0));
-  const to=p.clone().sub(camera.position);
-  const distance=to.length();
-  const angle=direction.clone().angleTo(to.normalize());
-  if(distance<65&&angle<.12)targets.push({npc,distance});
- }
- targets.sort((a,b)=>a.distance-b.distance);
- if(targets.length){
-  ragdoll(targets[0].npc,direction);
-  showMessage("NPC 触发物理倒地效果");
- }
-}
-
-// 分段布娃娃模拟
-const ragdolls=[];
-function ragdoll(npc,direction){
- if(npc.userData.ragdoll)return;
- npc.userData.ragdoll=true;
- npc.visible=false;
- const parts=[];
- const p=npc.position;
- const pieces=[
-  {name:"body",size:[.85,1.25,.5],pos:[0,1.55,0],color:npc.userData.baseColor},
-  {name:"head",size:[.55,.55,.55],pos:[0,2.55,0],color:0xe5bd9c},
-  {name:"armL",size:[.28,.95,.3],pos:[-.7,1.7,0],color:npc.userData.baseColor},
-  {name:"armR",size:[.28,.95,.3],pos:[.7,1.7,0],color:npc.userData.baseColor},
-  {name:"legL",size:[.34,.9,.38],pos:[-.27,.55,0],color:0x202b38},
-  {name:"legR",size:[.34,.9,.38],pos:[.27,.55,0],color:0x202b38}
- ];
- for(let i=0;i<pieces.length;i++){
-  const item=pieces[i];
-  const mesh=new THREE.Mesh(new THREE.BoxGeometry(...item.size),mat(item.color));
-  mesh.position.set(p.x+item.pos[0],item.pos[1],p.z+item.pos[2]);
-  mesh.rotation.set(Math.random(),Math.random(),Math.random());
-  scene.add(mesh);
-  const impulse=direction.clone().multiplyScalar(2.5+Math.random()*2);
-  impulse.y+=2+Math.random()*2;
-  impulse.x+=(Math.random()-.5)*3;
-  impulse.z+=(Math.random()-.5)*3;
-  parts.push({mesh,velocity:impulse,spin:new THREE.Vector3(
-   (Math.random()-.5)*8,(Math.random()-.5)*8,(Math.random()-.5)*8
-  )});
- }
- ragdolls.push({npc,parts,time:0});
-}
-
-// 摄像机
-function updateCamera(){
- const target=inCar?currentCar.position:player.position;
- const height=inCar?2.8:2.5;
- const distance=aiming?4.2:7.5;
- const side=aiming?1.05:0;
- const offset=new THREE.Vector3(
-  Math.sin(yaw)*distance+Math.cos(yaw)*side,
-  height+pitch*3,
-  Math.cos(yaw)*distance-Math.sin(yaw)*side
- );
- camera.position.copy(target).add(offset);
- camera.lookAt(target.x,target.y+height*.65,target.z);
-}
-
-// 鼠标控制
-renderer.domElement.addEventListener("click",()=>{
- if(gameStarted&&!document.pointerLockElement)renderer.domElement.requestPointerLock();
-});
-document.addEventListener("mousemove",e=>{
- if(document.pointerLockElement===renderer.domElement){
-  yaw-=e.movementX*.0025;
-  pitch-=e.movementY*.0018;
-  pitch=Math.max(-.35,Math.min(.65,pitch));
- }
-});
-document.addEventListener("contextmenu",e=>e.preventDefault());
-document.addEventListener("mousedown",e=>{
- if(e.button===2){aiming=true;document.getElementById("crosshair").style.fontSize="32px";}
- if(e.button===0&&gameStarted)firePulse();
-});
-document.addEventListener("mouseup",e=>{
- if(e.button===2){aiming=false;document.getElementById("crosshair").style.fontSize="25px";}
-});
-
-document.addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(e.code==="KeyE"&&gameStarted)toggleCar();
- if(e.code==="Space"&&!inCar&&player.position.y<=.02)jumpVelocity=8;
-});
-document.addEventListener("keyup",e=>keys[e.code]=false);
-
-function toggleCar(){
- if(!inCar){
-  let nearest=null,dist=5;
-  for(const car of cars){
-   const d=car.position.distanceTo(player.position);
-   if(d<dist){dist=d;nearest=car;}
-  }
-  if(nearest){
-   currentCar=nearest;inCar=true;player.visible=false;
-   showMessage("已进入汽车");
-  }else showMessage("靠近汽车后按 E");
- }else{
-  player.position.copy(currentCar.position).add(new THREE.Vector3(3,0,0));
-  player.visible=true;inCar=false;carSpeed=0;
-  showMessage("已离开汽车");
- }
-}
-
-let messageTimer=0;
-function showMessage(text){
- const el=document.getElementById("message");
- el.textContent=text;el.style.opacity=1;messageTimer=2;
-}
-function updatePlayer(dt){
- if(inCar){
-  const input=(keys.KeyW?1:0)-(keys.KeyS?1:0);
-  const turn=(keys.KeyA?1:0)-(keys.KeyD?1:0);
-  carSpeed+=(input*18*dt);
-  carSpeed*=Math.pow(.96,dt*60);
-  carSpeed=Math.max(-12,Math.min(32,carSpeed));
-  currentCar.rotation.y+=turn*dt*(1+Math.abs(carSpeed)*.04);
-  currentCar.position.x-=Math.sin(currentCar.rotation.y)*carSpeed*dt;
-  currentCar.position.z-=Math.cos(currentCar.rotation.y)*carSpeed*dt;
+function renderScene(){
+ if(sceneIndex>=story.length){
+  showEnding();
   return;
  }
- let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
- let side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
- const speed=keys.ShiftLeft?13:8;
- const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side);
- const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side);
- const length=Math.hypot(dx,dz)||1;
- player.position.x+=dx/length*speed*dt;
- player.position.z+=dz/length*speed*dt;
- if(forward||side)player.rotation.y=yaw;
- jumpVelocity-=20*dt;
- player.position.y+=jumpVelocity*dt;
- if(player.position.y<0){player.position.y=0;jumpVelocity=0;}
+ const s=story[sceneIndex];
+ $("speaker").textContent=s.speaker;
+ $("text").textContent=s.text;
+ $("chapter").textContent=chapter;
+ $("affection").textContent=affection;
+ $("progress").style.width=((sceneIndex+1)/story.length*100)+"%";
+ $("choices").innerHTML="";
+ currentChoices=s.choices;
+ s.choices.forEach((choice,index)=>{
+  const btn=document.createElement("button");
+  btn.className="choice";
+  btn.textContent=(index+1)+". "+choice.text;
+  btn.onclick=()=>choose(index);
+  $("choices").appendChild(btn);
+ });
+ $("next").style.display="none";
+ $("character").className="";
 }
-
-// NPC 行走
-function updateNPCs(dt){
- for(const npc of npcs){
-  if(npc.userData.ragdoll)continue;
-  npc.userData.walkTimer-=dt;
-  if(npc.userData.walkTimer<=0){
-   npc.userData.walkAngle+=(Math.random()-.5)*2.4;
-   npc.userData.walkTimer=1.5+Math.random()*3;
-  }
-  const a=npc.userData.walkAngle;
-  npc.position.x+=Math.sin(a)*1.2*dt;
-  npc.position.z+=Math.cos(a)*1.2*dt;
-  npc.rotation.y=a;
-  if(npc.position.length()>190)npc.userData.walkAngle+=Math.PI;
-  const parts=npc.userData.parts;
-  const swing=Math.sin(performance.now()*.006+npc.id)*.12;
-  npc.userData.parts[2].rotation.z=swing;
-  npc.userData.parts[3].rotation.z=-swing;
-  npc.userData.parts[4].rotation.x=-swing;
-  npc.userData.parts[5].rotation.x=swing;
+function choose(index){
+ if(!currentChoices)return;
+ const choice=currentChoices[index];
+ affection=Math.max(0,Math.min(100,affection+choice.aff));
+ $("affection").textContent=affection;
+ $("character").className=choice.face||"";
+ toast(choice.aff>=8?"유나의 호감도가 크게 올랐습니다!":
+       choice.aff<0?"유나가 조금 아쉬워합니다.":"유나의 호감도가 변했습니다.");
+ if(sceneIndex===2&&affection>=20)route="close";
+ if(sceneIndex===4&&affection>=45)route="festival";
+ sceneIndex=choice.next;
+ chapter=Math.min(5,Math.floor(sceneIndex/2)+1);
+ currentChoices=null;
+ $("choices").innerHTML="";
+ $("next").style.display="block";
+ $("text").textContent=choice.text+"\n\n유나가 당신의 선택을 듣고 미소 짓는다.";
+}
+function nextDialogue(){
+ if(currentChoices){
+  toast("먼저 대화 선택지를 골라 주세요.");
+  return;
+ }
+ if(sceneIndex>=story.length){showEnding();return;}
+ renderScene();
+}
+function showEnding(){
+ finished=true;
+ $("dialogue").style.display="none";
+ $("character").style.display="none";
+ $("endingArt").style.display="flex";
+ let title,text;
+ if(affection>=65){
+  title="♡ 함께하는 춤의 결말 ♡";
+  text="유나와 당신은 축제의 마지막 무대에 섰다.\n부드러운 음악이 흐르고 두 사람은 함께 춤을 춘다.\n\n“오늘을 절대 잊지 않을게. 고마워!”";
+ }else if(affection>=35){
+  title="🌸 소중한 친구의 결말 🌸";
+  text="유나와 당신은 벚꽃 아래에서 웃으며 인사했다.\n앞으로도 함께할 날들이 많이 남아 있다.";
+ }else{
+  title="🌙 새로운 시작의 결말 🌙";
+  text="유나는 조용히 웃으며 손을 흔들었다.\n아직 이야기는 끝나지 않았다. 다음 만남을 기대해 보자.";
+ }
+ $("endingTitle").textContent=title;
+ $("endingText").textContent=text;
+ addRanking(playerName,affection,title);
+ localStorage.removeItem("sakura_save");
+}
+function restartGame(){
+ $("endingArt").style.display="none";
+ $("dialogue").style.display="block";
+ $("character").style.display="flex";
+ sceneIndex=0;chapter=1;affection=0;finished=false;route="normal";
+ renderScene();
+}
+function addRanking(name,score,title){
+ let list=[];
+ try{list=JSON.parse(localStorage.getItem("sakura_ranking")||"[]")}catch(e){}
+ list.push({name,score,title});
+ list.sort((a,b)=>b.score-a.score);
+ localStorage.setItem("sakura_ranking",JSON.stringify(list.slice(0,10)));
+}
+function showRanking(){
+ $("startScreen").style.display="none";
+ $("settingsScreen").style.display="none";
+ $("rankingScreen").style.display="flex";
+ const list=JSON.parse(localStorage.getItem("sakura_ranking")||"[]");
+ $("rankingList").innerHTML=list.length?list.map((r,i)=>
+  `<div>${i+1}. ${escapeHTML(r.name)} <span>${r.score}점</span></div>`
+ ).join(""):"아직 기록이 없습니다.";
+}
+function showSettings(){
+ $("startScreen").style.display="none";
+ $("rankingScreen").style.display="none";
+ $("settingsScreen").style.display="flex";
+}
+function closeOverlay(){
+ $("rankingScreen").style.display="none";
+ $("settingsScreen").style.display="none";
+ if(!finished){
+  $("startScreen").style.display="none";
  }
 }
-
-// 布娃娃物理
-function updateRagdolls(dt){
- for(let i=ragdolls.length-1;i>=0;i--){
-  const r=ragdolls[i];r.time+=dt;
-  for(const part of r.parts){
-   part.velocity.y-=15*dt;
-   part.mesh.position.addScaledVector(part.velocity,dt);
-   part.mesh.rotation.x+=part.spin.x*dt;
-   part.mesh.rotation.y+=part.spin.y*dt;
-   part.mesh.rotation.z+=part.spin.z*dt;
-   if(part.mesh.position.y<.25){
-    part.mesh.position.y=.25;
-    part.velocity.y=Math.abs(part.velocity.y)*.18;
-    part.velocity.x*=.78;part.velocity.z*=.78;
-    part.spin.multiplyScalar(.75);
-   }
-  }
-  if(r.time>3.5){
-   for(const p of r.parts)scene.remove(p.mesh);
-   r.npc.userData.ragdoll=false;
-   r.npc.visible=true;
-   r.npc.position.y=0;
-   r.npc.userData.walkTimer=1;
-   ragdolls.splice(i,1);
-  }
- }
+function escapeHTML(text){
+ return String(text).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function toast(text){
+ const el=$("toast");
+ el.textContent=text;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),1800);
 }
 
-// 射击光线和粒子消失
-function updateEffects(dt){
- for(let i=pulses.length-1;i>=0;i--){
-  pulses[i].time-=dt;
-  if(pulses[i].time<=0){
-   scene.remove(pulses[i].line);
-   pulses.splice(i,1);
-  }
- }
- shotCooldown=Math.max(0,shotCooldown-dt);
- messageTimer-=dt;
- if(messageTimer<=0)document.getElementById("message").style.opacity=0;
+// 꽃잎 효과
+for(let i=0;i<18;i++){
+ const p=document.createElement("div");
+ p.className="petal";
+ p.textContent="✿";
+ p.style.left=Math.random()*100+"%";
+ p.style.animationDuration=(7+Math.random()*9)+"s";
+ p.style.animationDelay=(-Math.random()*12)+"s";
+ p.style.fontSize=(12+Math.random()*17)+"px";
+ $("petals").appendChild(p);
 }
 
-// 任务
-function updateMission(){
- if(!taskDone&&player.position.distanceTo(marker.position)<5){
-  taskDone=true;
-  scene.remove(marker);
-  document.getElementById("mission").textContent="任务完成！自由探索城市";
-  showMessage("任务完成！");
+// 간단한 배경 음악: 버튼을 눌러 시작
+let musicTimer=null;
+function toggleMusic(){
+ musicOn=!musicOn;
+ $("musicButton").textContent=musicOn?"🎵 음악 끄기":"🎵 음악 켜기";
+ if(musicOn){
+  try{
+   audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+   if(audioContext.state==="suspended")audioContext.resume();
+   playSoftTone();
+  }catch(e){toast("이 브라우저에서는 음악을 재생할 수 없습니다.");}
+ }else if(musicTimer){
+  clearTimeout(musicTimer);musicTimer=null;
  }
 }
-
-// 主循环
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04);
- if(gameStarted){
-  updatePlayer(dt);
-  updateNPCs(dt);
-  updateRagdolls(dt);
-  updateEffects(dt);
-  updateMission();
-  marker.rotation.y+=dt;
-  updateCamera();
-  document.getElementById("status").textContent=inCar?"驾驶汽车":aiming?"瞄准视角":"自由探索";
- }
- renderer.render(scene,camera);
-}
-animate();
-
-window.addEventListener("start-open-world",()=>{
- gameStarted=true;
- showMessage("欢迎来到开放世界！");
-});
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-
-}catch(error){
- errorBox.style.display="block";
- errorBox.textContent="游戏加载失败："+error.message+"。请检查网络连接，确认浏览器允许加载 CDN。";
- console.error(error);
+function playSoftTone(){
+ if(!musicOn||!audioContext)return;
+ const notes=[523.25,659.25,783.99,659.25,587.33,698.46];
+ const now=audioContext.currentTime;
+ notes.forEach((freq,i)=>{
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type="sine";
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(.0001,now+i*.32);
+  gain.gain.exponentialRampToValueAtTime(.045,now+i*.32+.04);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+i*.32+.28);
+  osc.connect(gain);gain.connect(audioContext.destination);
+  osc.start(now+i*.32);
+  osc.stop(now+i*.32+.3);
+ });
+ musicTimer=setTimeout(playSoftTone,2400);
 }
 </script>
 </body>
