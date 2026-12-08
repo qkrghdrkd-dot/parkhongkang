@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>深海霸主 - 3D 鲨鱼生存</title>
+<title>网络灯神 - 猜出你心中的人物</title>
 
 <style>
 * {
@@ -13,953 +13,1102 @@
 
 body {
   margin: 0;
-  overflow: hidden;
-  background: #001b32;
-  font-family: Arial, "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
   color: white;
+  background:
+    radial-gradient(circle at 50% 20%, #254d91 0%, transparent 38%),
+    radial-gradient(circle at 20% 80%, #21145c 0%, transparent 40%),
+    linear-gradient(135deg, #050b22, #101b42 55%, #070d27);
+  overflow-x: hidden;
 }
 
-canvas {
-  display: block;
-}
-
-#hud {
+.stars {
   position: fixed;
-  top: 15px;
-  left: 15px;
-  z-index: 5;
-  width: 260px;
-  padding: 14px;
-  border-radius: 14px;
-  background: rgba(0, 20, 40, 0.75);
-  border: 1px solid rgba(120, 220, 255, 0.3);
-  display: none;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.stat {
-  margin: 9px 0;
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: white;
+  opacity: .65;
+  animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: .15; transform: scale(.7); }
+  to { opacity: .9; transform: scale(1.5); }
+}
+
+header {
+  text-align: center;
+  padding: 24px 12px 8px;
+  position: relative;
+  z-index: 1;
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(32px, 7vw, 55px);
+  color: #ffe58a;
+  text-shadow: 0 0 18px #f6b84d;
+}
+
+header p {
+  color: #b8d5ff;
+  margin-top: 10px;
   font-size: 14px;
 }
 
-.bar {
-  height: 12px;
-  background: #183c50;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-top: 5px;
+.container {
+  width: min(680px, 94%);
+  margin: 15px auto 45px;
+  position: relative;
+  z-index: 1;
 }
 
-.fill {
-  height: 100%;
-  width: 100%;
-  transition: width 0.2s;
+.card {
+  background: rgba(12, 25, 62, .88);
+  border: 1px solid rgba(126, 179, 255, .35);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 15px 55px rgba(0,0,0,.35);
+  backdrop-filter: blur(12px);
 }
 
-#hungerFill {
-  background: linear-gradient(90deg, #ffb52e, #ff4b35);
-}
-
-#healthFill {
-  background: linear-gradient(90deg, #23e6a0, #00a8ff);
-}
-
-#expFill {
-  background: linear-gradient(90deg, #ffe85c, #ff9c32);
-}
-
-#rightHud {
-  position: fixed;
-  top: 15px;
-  right: 15px;
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: rgba(0, 20, 40, 0.75);
-  border: 1px solid rgba(120, 220, 255, 0.3);
-  display: none;
-  text-align: right;
-  line-height: 1.9;
-  z-index: 5;
-}
-
-#message {
-  position: fixed;
-  top: 25%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 24px;
-  font-weight: bold;
-  color: #ffe77a;
-  text-shadow: 0 2px 10px black;
-  pointer-events: none;
-  z-index: 8;
+.genie-area {
   text-align: center;
+  padding: 5px 0 15px;
 }
 
-#menu, #gameOver {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
+.genie {
+  width: 145px;
+  height: 145px;
+  margin: auto;
+  border-radius: 50%;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  text-align: center;
-  background:
-    radial-gradient(ellipse at center, rgba(0,100,150,.45), rgba(0,8,25,.96));
+  justify-content: center;
+  font-size: 94px;
+  background: radial-gradient(circle, #4b91ed, #172b73 70%);
+  box-shadow:
+    0 0 20px #4599ff,
+    0 0 55px rgba(40, 132, 255, .35);
+  animation: float 3s ease-in-out infinite;
 }
 
-#gameOver {
-  display: none;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
-h1 {
-  font-size: clamp(38px, 7vw, 76px);
-  margin: 0 0 12px;
-  color: #76e8ff;
-  text-shadow: 0 0 25px #009dff;
-}
-
-.subtitle {
-  font-size: 17px;
-  color: #c3e9ff;
-  margin-bottom: 28px;
+.speech {
+  margin: 18px auto 5px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(42, 68, 125, .65);
+  border: 1px solid rgba(153, 195, 255, .3);
+  color: #f3f7ff;
   line-height: 1.8;
+  font-size: 16px;
+  min-height: 65px;
+}
+
+.progress {
+  height: 7px;
+  background: #26345c;
+  border-radius: 20px;
+  margin: 20px 0 8px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #52c7ff, #ffe17b);
+  transition: width .3s;
+}
+
+.progress-text {
+  color: #a8c5f5;
+  font-size: 12px;
+  text-align: right;
+}
+
+.question {
+  font-size: 25px;
+  line-height: 1.5;
+  font-weight: bold;
+  text-align: center;
+  margin: 22px 0;
+  min-height: 75px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 button {
-  border: 0;
-  border-radius: 12px;
-  padding: 15px 42px;
-  background: linear-gradient(135deg, #00c8ff, #006bdb);
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 13px;
+  padding: 15px 10px;
   color: white;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 0 25px rgba(0, 180, 255, .4);
+  transition: .2s;
 }
 
 button:hover {
+  transform: translateY(-2px);
   filter: brightness(1.2);
-  transform: scale(1.04);
 }
 
-#controls {
-  position: fixed;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 10px 18px;
-  background: rgba(0, 15, 35, .75);
-  border-radius: 12px;
-  color: #d5f3ff;
+button:active {
+  transform: scale(.97);
+}
+
+.answer-btn {
+  background: linear-gradient(135deg, #3159a3, #263c79);
+}
+
+.answer-btn.yes {
+  background: linear-gradient(135deg, #168b78, #176b79);
+}
+
+.answer-btn.no {
+  background: linear-gradient(135deg, #a34557, #702d56);
+}
+
+.answer-btn.unknown {
+  background: linear-gradient(135deg, #555b83, #343c69);
+}
+
+.answer-btn.maybe {
+  background: linear-gradient(135deg, #8b6b2c, #76502b);
+}
+
+.answer-btn.maybe-no {
+  background: linear-gradient(135deg, #76518b, #503c78);
+}
+
+.primary {
+  background: linear-gradient(135deg, #f0bd55, #d9822c);
+  color: #26152c;
+  border: none;
+  box-shadow: 0 5px 20px rgba(245, 171, 65, .25);
+}
+
+.secondary {
+  background: #27365f;
+}
+
+.full {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.screen {
+  display: none;
+}
+
+.screen.active {
+  display: block;
+}
+
+.center {
+  text-align: center;
+}
+
+.result-icon {
+  font-size: 85px;
+  margin: 15px 0;
+}
+
+.result-name {
+  font-size: 32px;
+  color: #ffe58a;
+  margin: 12px 0;
+}
+
+.result-desc {
+  color: #bfd6ff;
+  line-height: 1.8;
+}
+
+.result-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.small {
+  color: #a9c2e9;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.counter {
+  color: #ffe58a;
   font-size: 13px;
   text-align: center;
-  display: none;
-  white-space: nowrap;
-  z-index: 5;
+  margin-bottom: 12px;
 }
 
-#miniHint {
+.candidate-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.candidate {
+  background: rgba(65, 95, 155, .35);
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(150,190,255,.18);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.candidate button {
+  padding: 8px 13px;
   font-size: 13px;
-  color: #b7ddeb;
-  margin-top: 20px;
+  background: #3159a3;
+}
+
+footer {
+  text-align: center;
+  color: #7f9bc9;
+  font-size: 12px;
+  padding: 18px;
+}
+
+@media(max-width: 480px) {
+  .card { padding: 17px; }
+  .genie { width: 120px; height: 120px; font-size: 78px; }
+  .question { font-size: 21px; }
+  .answers { gap: 9px; }
+  button { font-size: 14px; }
 }
 </style>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
 </head>
 
 <body>
 
-<div id="hud">
-  <div><b>🦈 深海霸主</b></div>
+<div class="stars" id="stars"></div>
 
-  <div class="stat">
-    饥饿值
-    <div class="bar">
-      <div id="hungerFill" class="fill"></div>
+<header>
+  <h1>🧞 网络灯神</h1>
+  <p>你心里想的那个人，我一定尽力猜出来！</p>
+</header>
+
+<div class="container">
+
+  <!-- 开始界面 -->
+  <section class="card screen active" id="startScreen">
+    <div class="genie-area">
+      <div class="genie">🧞</div>
+      <div class="speech">
+        欢迎来到神秘的灯神世界！<br>
+        在心里想好一个人物，不要告诉我。<br>
+        我会通过一系列问题猜出他是谁。
+      </div>
     </div>
-  </div>
 
-  <div class="stat">
-    生命值
-    <div class="bar">
-      <div id="healthFill" class="fill"></div>
+    <button class="primary full" id="startBtn">
+      ✨ 开始挑战
+    </button>
+
+    <p class="small center">
+      可以想现实人物、动漫人物、游戏人物或电影角色。<br>
+      本游戏使用本地人物数据库进行推理。
+    </p>
+  </section>
+
+  <!-- 问题界面 -->
+  <section class="card screen" id="questionScreen">
+    <div class="genie-area">
+      <div class="genie">🧞</div>
     </div>
-  </div>
 
-  <div class="stat">
-    成长经验
-    <div class="bar">
-      <div id="expFill" class="fill"></div>
+    <div class="counter" id="counter">第 1 个问题</div>
+
+    <div class="progress">
+      <div class="progress-fill" id="progressFill"></div>
     </div>
-  </div>
 
-  <div class="stat">鲨鱼等级：<b id="level">小型鲨鱼</b></div>
+    <div class="progress-text" id="progressText">
+      推理进度：0%
+    </div>
+
+    <div class="speech" id="speech">
+      让我想一想……
+    </div>
+
+    <div class="question" id="question">
+      你想的人物是真实存在的吗？
+    </div>
+
+    <div class="answers">
+      <button class="answer-btn yes" data-answer="yes">是</button>
+      <button class="answer-btn no" data-answer="no">不是</button>
+      <button class="answer-btn maybe" data-answer="probably">可能是</button>
+      <button class="answer-btn maybe-no" data-answer="probablyNot">可能不是</button>
+      <button class="answer-btn unknown" data-answer="unknown" style="grid-column:1/3">
+        不知道 / 不确定
+      </button>
+    </div>
+
+    <button class="secondary full" id="restartQuestionBtn">
+      重新开始
+    </button>
+  </section>
+
+  <!-- 猜测界面 -->
+  <section class="card screen" id="guessScreen">
+    <div class="genie-area">
+      <div class="genie">🧞</div>
+    </div>
+
+    <div class="speech center">
+      哼哼……我已经找到线索了！<br>
+      让我猜猜看……
+    </div>
+
+    <div class="center">
+      <div class="result-icon">🔮</div>
+      <div style="color:#bcd5ff">你想的人物是不是：</div>
+      <div class="result-name" id="guessName">人物名称</div>
+      <div class="result-desc" id="guessDesc">人物介绍</div>
+    </div>
+
+    <div class="result-buttons">
+      <button class="primary" id="correctBtn">🎉 猜对了！</button>
+      <button class="secondary" id="wrongBtn">❌ 猜错了</button>
+    </div>
+  </section>
+
+  <!-- 猜对界面 -->
+  <section class="card screen" id="successScreen">
+    <div class="genie-area">
+      <div class="genie">🧞</div>
+    </div>
+
+    <div class="center">
+      <div class="result-icon">🎉</div>
+      <h2 style="color:#ffe58a">哈哈！被我猜中了！</h2>
+      <p class="result-desc" id="successDesc">
+        灯神的推理能力果然厉害！
+      </p>
+      <h3 id="successCount">成功猜中：1 次</h3>
+      <button class="primary full" id="playAgainBtn">
+        再挑战一次
+      </button>
+      <button class="secondary full" id="homeBtn">
+        返回首页
+      </button>
+    </div>
+  </section>
+
+  <!-- 猜错后的候选界面 -->
+  <section class="card screen" id="wrongScreen">
+    <div class="genie-area">
+      <div class="genie">🧞</div>
+    </div>
+
+    <div class="speech">
+      哎呀！看来我还需要更多线索。<br>
+      下面这些人物中，有你想的吗？
+    </div>
+
+    <div class="candidate-list" id="candidateList"></div>
+
+    <button class="secondary full" id="continueBtn">
+      这些都不是，继续提问
+    </button>
+
+    <button class="secondary full" id="backHomeBtn">
+      返回首页
+    </button>
+  </section>
+
+  <!-- 最终未猜中界面 -->
+  <section class="card screen" id="notFoundScreen">
+    <div class="genie-area">
+      <div class="genie">🧞</div>
+    </div>
+
+    <div class="center">
+      <div class="result-icon">🤔</div>
+      <h2 style="color:#ffe58a">这次难倒我了！</h2>
+      <p class="result-desc">
+        这个人物可能不在我的本地数据库里。<br>
+        第一版还没有覆盖所有人物。
+      </p>
+      <button class="primary full" id="tryAgainBtn">
+        再玩一次
+      </button>
+      <button class="secondary full" id="returnHomeBtn">
+        返回首页
+      </button>
+    </div>
+  </section>
+
 </div>
 
-<div id="rightHud">
-  <div>🏆 分数：<b id="score">0</b></div>
-  <div>🪙 金币：<b id="coins">0</b></div>
-  <div>🐟 捕食数量：<b id="eaten">0</b></div>
-</div>
+<footer>
+  ORIGINAL GENIE GAME · 第一版本地推理系统
+</footer>
 
-<div id="message"></div>
+<script>
+/* ============================
+   星空背景
+============================ */
 
-<div id="menu">
-  <h1>深海霸主</h1>
-  <div class="subtitle">
-    进入海洋，成为最强的捕食者<br>
-    捕食、成长、探索深海！
-  </div>
-  <button id="startBtn">开始游戏</button>
-  <div id="miniHint">WASD 移动 · 空格上升 · Ctrl 下降 · Shift 加速</div>
-</div>
-
-<div id="gameOver">
-  <h1>游戏结束</h1>
-  <div class="subtitle" id="finalText">你的海洋冒险结束了</div>
-  <button id="restartBtn">重新开始</button>
-</div>
-
-<div id="controls">
-  WASD 移动　|　空格上升　|　Ctrl 下降　|　Shift 加速
-</div>
-
-<script type="module">
-import * as THREE from "three";
-
-/* =========================
-   基础设置
-========================= */
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x08769c);
-scene.fog = new THREE.FogExp2(0x08769c, 0.009);
-
-const camera = new THREE.PerspectiveCamera(
-  65,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  500
-);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
-});
-
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0x9beaff, 0x06283b, 2));
-
-const sun = new THREE.DirectionalLight(0xffffff, 2.2);
-sun.position.set(-20, 40, 20);
-sun.castShadow = true;
-scene.add(sun);
-
-/* =========================
-   海洋环境
-========================= */
-
-const ocean = new THREE.Mesh(
-  new THREE.PlaneGeometry(500, 500),
-  new THREE.MeshStandardMaterial({
-    color: 0x075c82,
-    roughness: 0.35,
-    metalness: 0.1
-  })
-);
-
-ocean.rotation.x = -Math.PI / 2;
-ocean.position.y = -25;
-scene.add(ocean);
-
-const seaFloor = new THREE.Mesh(
-  new THREE.PlaneGeometry(500, 500),
-  new THREE.MeshStandardMaterial({
-    color: 0x174d45,
-    roughness: 1
-  })
-);
-
-seaFloor.rotation.x = -Math.PI / 2;
-seaFloor.position.y = -30;
-scene.add(seaFloor);
-
-/* 海底石头 */
-
-const rockMaterial = new THREE.MeshStandardMaterial({
-  color: 0x526b68,
-  roughness: 1
-});
-
-for (let i = 0; i < 75; i++) {
-  const rock = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(
-      0.8 + Math.random() * 2,
-      0
-    ),
-    rockMaterial
-  );
-
-  rock.position.set(
-    (Math.random() - 0.5) * 200,
-    -28 + Math.random() * 2,
-    (Math.random() - 0.5) * 200
-  );
-
-  rock.scale.y = 0.5 + Math.random();
-  rock.rotation.set(Math.random(), Math.random(), Math.random());
-  scene.add(rock);
-}
-
-/* 海草 */
-
-const seaweedMaterial = new THREE.MeshStandardMaterial({
-  color: 0x16a66a,
-  roughness: 0.8
-});
-
-const seaweeds = [];
+const stars = document.getElementById("stars");
 
 for (let i = 0; i < 90; i++) {
-  const group = new THREE.Group();
-
-  const count = 3 + Math.floor(Math.random() * 4);
-
-  for (let j = 0; j < count; j++) {
-    const blade = new THREE.Mesh(
-      new THREE.ConeGeometry(
-        0.25,
-        2 + Math.random() * 3,
-        5
-      ),
-      seaweedMaterial
-    );
-
-    blade.position.set(
-      (Math.random() - 0.5) * 0.8,
-      1 + Math.random(),
-      (Math.random() - 0.5) * 0.8
-    );
-
-    group.add(blade);
-  }
-
-  group.position.set(
-    (Math.random() - 0.5) * 180,
-    -28,
-    (Math.random() - 0.5) * 180
-  );
-
-  scene.add(group);
-  seaweeds.push(group);
+  const star = document.createElement("div");
+  star.className = "star";
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+  star.style.animationDelay = Math.random() * 3 + "s";
+  stars.appendChild(star);
 }
 
-/* 气泡 */
+/* ============================
+   人物数据库
+   true = 是
+   false = 不是
+============================ */
 
-const bubbles = [];
-
-const bubbleMaterial = new THREE.MeshBasicMaterial({
-  color: 0x9befff,
-  transparent: true,
-  opacity: 0.55
-});
-
-for (let i = 0; i < 100; i++) {
-  const bubble = new THREE.Mesh(
-    new THREE.SphereGeometry(
-      0.08 + Math.random() * 0.15,
-      8,
-      8
-    ),
-    bubbleMaterial
-  );
-
-  bubble.position.set(
-    (Math.random() - 0.5) * 160,
-    -25 + Math.random() * 45,
-    (Math.random() - 0.5) * 160
-  );
-
-  scene.add(bubble);
-  bubbles.push(bubble);
-}
-
-/* =========================
-   鲨鱼模型
-========================= */
-
-function createShark(color = 0x668b9b) {
-  const shark = new THREE.Group();
-
-  const skin = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.55,
-    metalness: 0.15
-  });
-
-  const belly = new THREE.MeshStandardMaterial({
-    color: 0xd5e5e9,
-    roughness: 0.8
-  });
-
-  // 身体
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 24, 18),
-    skin
-  );
-
-  body.scale.set(0.75, 0.75, 2.1);
-  shark.add(body);
-
-  // 腹部
-  const stomach = new THREE.Mesh(
-    new THREE.SphereGeometry(0.72, 20, 16),
-    belly
-  );
-
-  stomach.scale.set(0.75, 0.35, 1.55);
-  stomach.position.set(0, -0.35, -0.05);
-  shark.add(stomach);
-
-  // 尾巴
-  const tail = new THREE.Mesh(
-    new THREE.ConeGeometry(0.9, 1.6, 4),
-    skin
-  );
-
-  tail.position.z = 2.15;
-  tail.rotation.x = Math.PI / 2;
-  shark.add(tail);
-
-  // 背鳍
-  const fin = new THREE.Mesh(
-    new THREE.ConeGeometry(0.55, 1.3, 4),
-    skin
-  );
-
-  fin.position.set(0, 0.95, 0.2);
-  shark.add(fin);
-
-  // 左右侧鳍
-  for (const side of [-1, 1]) {
-    const sideFin = new THREE.Mesh(
-      new THREE.ConeGeometry(0.35, 1.2, 4),
-      skin
-    );
-
-    sideFin.position.set(side * 0.75, -0.1, 0.1);
-    sideFin.rotation.z = side * Math.PI / 2;
-    sideFin.rotation.x = Math.PI / 2;
-    shark.add(sideFin);
+const characters = [
+  {
+    name:"孙悟空",
+    desc:"《西游记》中的齐天大圣。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:true,
+    human:false, japanese:false, famous:true,
+    old:true, cartoon:true, weapon:true,
+    singer:false, sport:false
+  },
+  {
+    name:"鸣人",
+    desc:"《火影忍者》的主角，梦想成为火影。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:true,
+    human:true, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"路飞",
+    desc:"《海贼王》的主角，梦想成为海贼王。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:true,
+    human:true, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"柯南",
+    desc:"《名侦探柯南》中的小侦探。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:false,
+    human:true, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"哆啦A梦",
+    desc:"来自未来的蓝色机器猫。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:true,
+    human:false, japanese:true, famous:true,
+    old:true, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"初音未来",
+    desc:"著名的虚拟歌姬。",
+    real:false, male:false, anime:true, game:true,
+    movie:false, hero:false, superpower:false,
+    human:false, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:true, sport:false
+  },
+  {
+    name:"皮卡丘",
+    desc:"《宝可梦》中的黄色电气宝可梦。",
+    real:false, male:true, anime:true, game:true,
+    movie:false, hero:true, superpower:true,
+    human:false, japanese:true, famous:true,
+    old:true, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"艾伦",
+    desc:"《进击的巨人》的主角。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:true,
+    human:true, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"炭治郎",
+    desc:"《鬼灭之刃》的主角。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:false,
+    human:true, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:true,
+    singer:false, sport:false
+  },
+  {
+    name:"五条悟",
+    desc:"《咒术回战》中的强大咒术师。",
+    real:false, male:true, anime:true, game:false,
+    movie:false, hero:true, superpower:true,
+    human:true, japanese:true, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"蜘蛛侠",
+    desc:"拥有蜘蛛能力的超级英雄。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:true, superpower:true,
+    human:true, japanese:false, famous:true,
+    old:false, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"钢铁侠",
+    desc:"漫威宇宙中的天才英雄。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:true, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:true,
+    singer:false, sport:false
+  },
+  {
+    name:"蝙蝠侠",
+    desc:"哥谭市的黑暗骑士。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:true, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:true,
+    singer:false, sport:false
+  },
+  {
+    name:"超人",
+    desc:"来自氪星的超级英雄。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:true, superpower:true,
+    human:false, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"小丑",
+    desc:"哥谭市著名的反派角色。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"马里奥",
+    desc:"任天堂著名游戏角色。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:true, superpower:false,
+    human:true, japanese:true, famous:true,
+    old:true, cartoon:true, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"林克",
+    desc:"《塞尔达传说》的主角。",
+    real:false, male:true, anime:false, game:true,
+    movie:false, hero:true, superpower:true,
+    human:true, japanese:true, famous:true,
+    old:true, cartoon:true, weapon:true,
+    singer:false, sport:false
+  },
+  {
+    name:"史蒂夫",
+    desc:"《我的世界》的经典玩家角色。",
+    real:false, male:true, anime:false, game:true,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:true, weapon:true,
+    singer:false, sport:false
+  },
+  {
+    name:"爱因斯坦",
+    desc:"著名的理论物理学家。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"牛顿",
+    desc:"著名的物理学家和数学家。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"爱因斯坦",
+    desc:"以相对论闻名的科学家。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"迈克尔·杰克逊",
+    desc:"世界著名流行音乐歌手。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:true, sport:false
+  },
+  {
+    name:"泰勒·斯威夫特",
+    desc:"著名的美国创作歌手。",
+    real:true, male:false, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:false, cartoon:false, weapon:false,
+    singer:true, sport:false
+  },
+  {
+    name:"梅西",
+    desc:"世界著名的阿根廷足球运动员。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:false, cartoon:false, weapon:false,
+    singer:false, sport:true
+  },
+  {
+    name:"C罗",
+    desc:"著名的葡萄牙足球运动员。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:false, cartoon:false, weapon:false,
+    singer:false, sport:true
+  },
+  {
+    name:"成龙",
+    desc:"著名的中国演员和动作电影明星。",
+    real:true, male:true, anime:false, game:false,
+    movie:true, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"周杰伦",
+    desc:"著名的华语歌手和音乐人。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:false, cartoon:false, weapon:false,
+    singer:true, sport:false
+  },
+  {
+    name:"特朗普",
+    desc:"美国政治人物。",
+    real:true, male:true, anime:false, game:false,
+    movie:false, hero:false, superpower:false,
+    human:true, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"哈利·波特",
+    desc:"魔法世界中的年轻巫师。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:true, superpower:true,
+    human:true, japanese:false, famous:true,
+    old:false, cartoon:false, weapon:false,
+    singer:false, sport:false
+  },
+  {
+    name:"伏地魔",
+    desc:"《哈利·波特》中的黑魔法反派。",
+    real:false, male:true, anime:false, game:true,
+    movie:true, hero:false, superpower:true,
+    human:false, japanese:false, famous:true,
+    old:true, cartoon:false, weapon:false,
+    singer:false, sport:false
   }
-
-  // 眼睛
-  const eyeMaterial = new THREE.MeshBasicMaterial({
-    color: 0x050505
-  });
-
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(
-      new THREE.SphereGeometry(0.105, 12, 12),
-      eyeMaterial
-    );
-
-    eye.position.set(side * 0.57, 0.28, -0.9);
-    shark.add(eye);
-  }
-
-  shark.userData.tail = tail;
-  shark.userData.body = body;
-
-  return shark;
-}
-
-const player = createShark(0x718fa0);
-scene.add(player);
-
-player.position.set(0, -7, 0);
-
-/* =========================
-   鱼群模型
-========================= */
-
-const fishList = [];
-
-const fishColors = [
-  0xffbd42,
-  0xff7e68,
-  0x43d5cf,
-  0x91d5ff,
-  0xe8d86b
 ];
 
-function createFish(size = 1, color = 0xffbd42) {
-  const fish = new THREE.Group();
+/* ============================
+   问题数据库
+============================ */
 
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.5
+const questions = [
+  {key:"real", text:"你想的人物是真实存在过的吗？"},
+  {key:"male", text:"这个人物是男性吗？"},
+  {key:"anime", text:"这个人物来自日本动漫吗？"},
+  {key:"game", text:"这个人物来自电子游戏吗？"},
+  {key:"movie", text:"这个人物出现在电影或影视作品里吗？"},
+  {key:"hero", text:"这个人物是英雄或正面角色吗？"},
+  {key:"superpower", text:"这个人物拥有超能力或特殊力量吗？"},
+  {key:"human", text:"这个人物属于人类吗？"},
+  {key:"japanese", text:"这个人物与日本作品或日本文化有关吗？"},
+  {key:"famous", text:"这个人物在世界范围内很有名吗？"},
+  {key:"old", text:"这个人物或角色已经出现很多年了吗？"},
+  {key:"cartoon", text:"这个人物有卡通或动画形象吗？"},
+  {key:"weapon", text:"这个人物经常使用武器吗？"},
+  {key:"singer", text:"这个人物是一位歌手或音乐角色吗？"},
+  {key:"sport", text:"这个人物与体育运动有关吗？"}
+];
+
+/* ============================
+   游戏状态
+============================ */
+
+let candidates = [];
+let askedQuestions = [];
+let questionCount = 0;
+let currentGuess = null;
+let guessedWrong = [];
+let wins = 0;
+let maxQuestions = 12;
+
+const screens = [
+  "startScreen",
+  "questionScreen",
+  "guessScreen",
+  "successScreen",
+  "wrongScreen",
+  "notFoundScreen"
+];
+
+function showScreen(id) {
+  screens.forEach(screen => {
+    document.getElementById(screen).classList.remove("active");
   });
 
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 12, 10),
-    material
-  );
-
-  body.scale.set(0.65, 0.65, 1.1);
-  fish.add(body);
-
-  const tail = new THREE.Mesh(
-    new THREE.ConeGeometry(0.35, 0.65, 4),
-    material
-  );
-
-  tail.position.z = 0.8;
-  tail.rotation.x = Math.PI / 2;
-  fish.add(tail);
-
-  fish.scale.setScalar(size);
-  fish.userData.tail = tail;
-  fish.userData.speed = 1 + Math.random() * 2;
-  fish.userData.phase = Math.random() * 10;
-
-  return fish;
+  document.getElementById(id).classList.add("active");
 }
 
-function spawnFish() {
-  const size = 0.35 + Math.random() * 0.8;
-  const color = fishColors[
-    Math.floor(Math.random() * fishColors.length)
-  ];
+/* ============================
+   答案概率
+============================ */
 
-  const fish = createFish(size, color);
-
-  fish.position.set(
-    (Math.random() - 0.5) * 150,
-    -5 - Math.random() * 18,
-    (Math.random() - 0.5) * 150
-  );
-
-  fish.rotation.y = Math.random() * Math.PI * 2;
-
-  scene.add(fish);
-  fishList.push(fish);
+function answerProbability(answer) {
+  if (answer === "yes") return 0.95;
+  if (answer === "no") return 0.05;
+  if (answer === "probably") return 0.75;
+  if (answer === "probablyNot") return 0.25;
+  return 0.5;
 }
 
-for (let i = 0; i < 55; i++) {
-  spawnFish();
-}
+/* ============================
+   人物匹配评分
+============================ */
 
-/* =========================
-   危险水母
-========================= */
+function calculateScore(character) {
+  let score = 0;
 
-const jellyfishList = [];
+  for (const answer of askedQuestions) {
+    const value = character[answer.key];
 
-function createJellyfish() {
-  const group = new THREE.Group();
+    const probability = answerProbability(answer.answer);
 
-  const jellyMaterial = new THREE.MeshStandardMaterial({
-    color: 0xcc77ff,
-    transparent: true,
-    opacity: 0.8,
-    emissive: 0x551188,
-    emissiveIntensity: 0.5
-  });
+    const match = value ? probability : 1 - probability;
 
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(0.7, 16, 12),
-    jellyMaterial
-  );
-
-  head.scale.y = 0.7;
-  group.add(head);
-
-  for (let i = 0; i < 6; i++) {
-    const tentacle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.015, 1.2, 6),
-      jellyMaterial
-    );
-
-    tentacle.position.set(
-      Math.cos(i * Math.PI / 3) * 0.4,
-      -0.8,
-      Math.sin(i * Math.PI / 3) * 0.4
-    );
-
-    group.add(tentacle);
+    score += Math.log(Math.max(0.001, match));
   }
 
-  group.position.set(
-    (Math.random() - 0.5) * 100,
-    -10 - Math.random() * 12,
-    (Math.random() - 0.5) * 100
-  );
-
-  scene.add(group);
-  jellyfishList.push(group);
+  return score;
 }
 
-for (let i = 0; i < 9; i++) {
-  createJellyfish();
+function sortCandidates() {
+  candidates.sort((a, b) => calculateScore(b) - calculateScore(a));
 }
 
-/* =========================
-   游戏数据
-========================= */
+/* ============================
+   选择最佳问题
+============================ */
 
-let running = false;
+function chooseQuestion() {
+  let bestQuestion = null;
+  let bestValue = -1;
 
-let hunger = 100;
-let health = 100;
-let exp = 0;
+  const pool = candidates.length
+    ? candidates
+    : characters;
 
-let score = 0;
-let coins = 0;
-let eaten = 0;
+  for (const question of questions) {
+    if (askedQuestions.some(q => q.key === question.key)) {
+      continue;
+    }
 
-let sharkLevel = 1;
-let sharkSize = 1;
+    let yesCount = 0;
+    let noCount = 0;
 
-let speed = 10;
-let boost = false;
+    pool.forEach(character => {
+      if (character[question.key]) yesCount++;
+      else noCount++;
+    });
 
-let messageTimer = 0;
+    if (yesCount === 0 || noCount === 0) {
+      continue;
+    }
 
-const keys = {};
+    const ratio = Math.min(yesCount, noCount) / pool.length;
 
-let direction = new THREE.Vector3(0, 0, -1);
-
-/* =========================
-   键盘输入
-========================= */
-
-window.addEventListener("keydown", (e) => {
-  keys[e.code] = true;
-
-  if ([
-    "Space",
-    "ArrowUp",
-    "ArrowDown",
-    "ArrowLeft",
-    "ArrowRight"
-  ].includes(e.code)) {
-    e.preventDefault();
+    if (ratio > bestValue) {
+      bestValue = ratio;
+      bestQuestion = question;
+    }
   }
-});
 
-window.addEventListener("keyup", (e) => {
-  keys[e.code] = false;
-});
-
-/* =========================
-   消息提示
-========================= */
-
-function showMessage(text) {
-  const box = document.getElementById("message");
-  box.textContent = text;
-  messageTimer = 2;
+  return bestQuestion;
 }
 
-/* =========================
-   吃鱼和成长
-========================= */
+/* ============================
+   显示问题
+============================ */
 
-function eatFish(fish, index) {
-  const fishSize = fish.scale.x;
+function nextQuestion() {
+  sortCandidates();
 
-  const requiredSize = fishSize > 0.9
-    ? 1.3
-    : fishSize > 0.65
-      ? 0.9
-      : 0.4;
-
-  if (sharkSize < requiredSize) {
+  if (candidates.length === 0) {
+    showScreen("notFoundScreen");
     return;
   }
 
-  scene.remove(fish);
-  fishList.splice(index, 1);
-
-  eaten++;
-  score += Math.round(50 * fishSize);
-  coins += Math.max(1, Math.round(2 * fishSize));
-
-  hunger = Math.min(100, hunger + 18);
-  health = Math.min(100, health + 3);
-
-  exp += 12 * fishSize;
-
-  showMessage("捕食成功！ +" + Math.round(50 * fishSize));
-
-  if (exp >= 100) {
-    exp -= 100;
-    sharkLevel++;
-
-    sharkSize += 0.15;
-    player.scale.setScalar(sharkSize);
-
-    speed += 0.4;
-
-    showMessage("🦈 鲨鱼成长！等级 " + sharkLevel);
-  }
-}
-
-/* =========================
-   更新 HUD
-========================= */
-
-function updateHUD() {
-  document.getElementById("hungerFill").style.width =
-    hunger + "%";
-
-  document.getElementById("healthFill").style.width =
-    health + "%";
-
-  document.getElementById("expFill").style.width =
-    exp + "%";
-
-  document.getElementById("score").textContent = score;
-  document.getElementById("coins").textContent = coins;
-  document.getElementById("eaten").textContent = eaten;
-
-  const names = [
-    "小型鲨鱼",
-    "成长鲨鱼",
-    "大型鲨鱼",
-    "巨型鲨鱼",
-    "深海霸主"
-  ];
-
-  document.getElementById("level").textContent =
-    names[Math.min(sharkLevel - 1, names.length - 1)];
-}
-
-/* =========================
-   鲨鱼移动
-========================= */
-
-function updatePlayer(delta) {
-  const move = new THREE.Vector3();
-
-  if (keys.KeyW || keys.ArrowUp) move.z -= 1;
-  if (keys.KeyS || keys.ArrowDown) move.z += 1;
-  if (keys.KeyA || keys.ArrowLeft) move.x -= 1;
-  if (keys.KeyD || keys.ArrowRight) move.x += 1;
-
-  if (keys.Space) move.y += 1;
-  if (keys.ControlLeft || keys.ControlRight) move.y -= 1;
-
-  if (move.length() > 0) {
-    move.normalize();
-    direction.lerp(move, Math.min(delta * 5, 1));
-    direction.normalize();
+  if (
+    questionCount >= maxQuestions ||
+    candidates.length <= 1
+  ) {
+    makeGuess();
+    return;
   }
 
-  boost = !!keys.ShiftLeft || !!keys.ShiftRight;
+  const question = chooseQuestion();
 
-  const currentSpeed = boost ? speed * 1.8 : speed;
+  if (!question) {
+    makeGuess();
+    return;
+  }
 
-  player.position.addScaledVector(
-    move,
-    currentSpeed * delta
+  questionCount++;
+
+  document.getElementById("counter").textContent =
+    "第 " + questionCount + " 个问题";
+
+  document.getElementById("question").textContent =
+    question.text;
+
+  document.getElementById("speech").textContent =
+    questionCount < 4
+      ? "嗯……让我先了解一下这个人物。"
+      : questionCount < 8
+        ? "线索越来越清楚了！"
+        : "我已经快知道答案了！";
+
+  const progress = Math.min(
+    100,
+    Math.round(questionCount / maxQuestions * 100)
   );
 
-  player.position.x = THREE.MathUtils.clamp(
-    player.position.x, -95, 95
-  );
+  document.getElementById("progressFill").style.width =
+    progress + "%";
 
-  player.position.z = THREE.MathUtils.clamp(
-    player.position.z, -95, 95
-  );
+  document.getElementById("progressText").textContent =
+    "推理进度：" + progress + "%";
 
-  player.position.y = THREE.MathUtils.clamp(
-    player.position.y, -24, 18
-  );
-
-  if (move.length() > 0.05) {
-    player.rotation.y = Math.atan2(
-      move.x,
-      -move.z
-    );
-  }
-
-  // 尾巴摆动
-  player.userData.tail.rotation.z =
-    Math.sin(performance.now() * 0.012) * 0.25;
-
-  // 加速消耗饥饿值
-  if (boost) {
-    hunger -= delta * 1.8;
-  }
+  window.currentQuestion = question;
 }
 
-/* =========================
-   鱼群更新
-========================= */
+/* ============================
+   处理玩家回答
+============================ */
 
-function updateFish(delta) {
-  for (let i = fishList.length - 1; i >= 0; i--) {
-    const fish = fishList[i];
+function handleAnswer(answer) {
+  const question = window.currentQuestion;
 
-    fish.userData.phase += delta * 3;
+  if (!question) return;
 
-    fish.position.x +=
-      Math.sin(fish.userData.phase) *
-      fish.userData.speed * delta;
-
-    fish.position.z +=
-      Math.cos(fish.userData.phase * 0.6) *
-      fish.userData.speed * delta;
-
-    fish.userData.tail.rotation.z =
-      Math.sin(fish.userData.phase * 3) * 0.4;
-
-    const distance = player.position.distanceTo(
-      fish.position
-    );
-
-    if (distance < 2.5 * sharkSize + fish.scale.x) {
-      eatFish(fish, i);
-    }
-  }
-
-  while (fishList.length < 55) {
-    spawnFish();
-  }
-}
-
-/* =========================
-   水母危险
-========================= */
-
-let damageCooldown = 0;
-
-function updateJellyfish(delta) {
-  damageCooldown -= delta;
-
-  jellyfishList.forEach((jelly, index) => {
-    jelly.position.y +=
-      Math.sin(performance.now() * 0.001 + index) *
-      delta * 0.8;
-
-    jelly.rotation.y += delta * 0.5;
-
-    const distance = player.position.distanceTo(
-      jelly.position
-    );
-
-    if (distance < 2.4 * sharkSize && damageCooldown <= 0) {
-      health -= 15;
-      damageCooldown = 1.5;
-
-      showMessage("碰到危险水母！");
-
-      if (health < 0) health = 0;
-    }
+  askedQuestions.push({
+    key: question.key,
+    answer: answer
   });
+
+  const probability = answerProbability(answer);
+
+  candidates = candidates.filter(character => {
+    const value = character[question.key];
+
+    const likelihood = value
+      ? probability
+      : 1 - probability;
+
+    return likelihood >= 0.05;
+  });
+
+  sortCandidates();
+
+  nextQuestion();
 }
 
-/* =========================
-   摄像机跟随
-========================= */
+document.querySelectorAll("[data-answer]").forEach(button => {
+  button.addEventListener("click", () => {
+    handleAnswer(button.dataset.answer);
+  });
+});
 
-function updateCamera(delta) {
-  const behind = new THREE.Vector3(
-    0,
-    7,
-    16
-  );
+/* ============================
+   最终猜测
+============================ */
 
-  behind.applyAxisAngle(
-    new THREE.Vector3(0, 1, 0),
-    player.rotation.y
-  );
+function makeGuess() {
+  sortCandidates();
 
-  const targetPosition = player.position.clone().add(behind);
+  if (!candidates.length) {
+    showScreen("notFoundScreen");
+    return;
+  }
 
-  camera.position.lerp(
-    targetPosition,
-    Math.min(delta * 3, 1)
-  );
+  currentGuess = candidates[0];
 
-  camera.lookAt(
-    player.position.x,
-    player.position.y,
-    player.position.z
-  );
+  document.getElementById("guessName").textContent =
+    currentGuess.name;
+
+  document.getElementById("guessDesc").textContent =
+    currentGuess.desc;
+
+  document.getElementById("speech").textContent =
+    "我已经推理完毕！";
+
+  showScreen("guessScreen");
 }
 
-/* =========================
-   游戏结束
-========================= */
+/* ============================
+   猜对
+============================ */
 
-function endGame() {
-  running = false;
+document.getElementById("correctBtn").addEventListener("click", () => {
+  wins++;
 
-  document.getElementById("gameOver").style.display = "flex";
+  document.getElementById("successDesc").textContent =
+    "我只用了 " + questionCount +
+    " 个问题，就猜出了 " + currentGuess.name + "！";
 
-  document.getElementById("finalText").innerHTML =
-    "最终分数：" + score +
-    "<br>捕食数量：" + eaten +
-    "<br>获得金币：" + coins +
-    "<br>达到等级：" + sharkLevel;
+  document.getElementById("successCount").textContent =
+    "成功猜中：" + wins + " 次";
 
-  document.getElementById("hud").style.display = "none";
-  document.getElementById("rightHud").style.display = "none";
-  document.getElementById("controls").style.display = "none";
-}
+  showScreen("successScreen");
+});
 
-/* =========================
-   开始和重新开始
-========================= */
+/* ============================
+   猜错
+============================ */
+
+document.getElementById("wrongBtn").addEventListener("click", () => {
+  guessedWrong.push(currentGuess);
+
+  const list = document.getElementById("candidateList");
+  list.innerHTML = "";
+
+  const options = candidates
+    .filter(c => !guessedWrong.includes(c))
+    .slice(0, 5);
+
+  if (!options.length) {
+    showScreen("notFoundScreen");
+    return;
+  }
+
+  options.forEach(character => {
+    const item = document.createElement("div");
+    item.className = "candidate";
+
+    const name = document.createElement("span");
+    name.textContent = character.name;
+
+    const choose = document.createElement("button");
+    choose.textContent = "就是他！";
+
+    choose.addEventListener("click", () => {
+      currentGuess = character;
+
+      document.getElementById("successDesc").textContent =
+        "原来你想的是 " + character.name + "！";
+
+      wins++;
+
+      document.getElementById("successCount").textContent =
+        "成功猜中：" + wins + " 次";
+
+      showScreen("successScreen");
+    });
+
+    item.appendChild(name);
+    item.appendChild(choose);
+    list.appendChild(item);
+  });
+
+  showScreen("wrongScreen");
+});
+
+/* ============================
+   继续提问
+============================ */
+
+document.getElementById("continueBtn").addEventListener("click", () => {
+  if (guessedWrong.length) {
+    candidates = candidates.filter(c => !guessedWrong.includes(c));
+  }
+
+  if (candidates.length === 0) {
+    showScreen("notFoundScreen");
+    return;
+  }
+
+  nextQuestion();
+});
+
+/* ============================
+   开始游戏
+============================ */
 
 function startGame() {
-  hunger = 100;
-  health = 100;
-  exp = 0;
+  candidates = characters.slice();
+  askedQuestions = [];
+  guessedWrong = [];
+  questionCount = 0;
+  currentGuess = null;
+  window.currentQuestion = null;
 
-  score = 0;
-  coins = 0;
-  eaten = 0;
-
-  sharkLevel = 1;
-  sharkSize = 1;
-  speed = 10;
-
-  player.scale.setScalar(1);
-  player.position.set(0, -7, 0);
-  player.rotation.set(0, 0, 0);
-
-  direction.set(0, 0, -1);
-
-  for (const key in keys) {
-    keys[key] = false;
-  }
-
-  document.getElementById("menu").style.display = "none";
-  document.getElementById("gameOver").style.display = "none";
-
-  document.getElementById("hud").style.display = "block";
-  document.getElementById("rightHud").style.display = "block";
-  document.getElementById("controls").style.display = "block";
-
-  running = true;
-
-  updateHUD();
+  showScreen("questionScreen");
+  nextQuestion();
 }
 
 document.getElementById("startBtn").addEventListener(
@@ -967,94 +1116,37 @@ document.getElementById("startBtn").addEventListener(
   startGame
 );
 
-document.getElementById("restartBtn").addEventListener(
+document.getElementById("playAgainBtn").addEventListener(
   "click",
   startGame
 );
 
-/* =========================
-   主循环
-========================= */
+document.getElementById("tryAgainBtn").addEventListener(
+  "click",
+  startGame
+);
 
-const clock = new THREE.Clock();
+document.getElementById("restartQuestionBtn").addEventListener(
+  "click",
+  startGame
+);
 
-function animate() {
-  requestAnimationFrame(animate);
+document.getElementById("homeBtn").addEventListener(
+  "click",
+  () => showScreen("startScreen")
+);
 
-  const delta = Math.min(clock.getDelta(), 0.04);
+document.getElementById("backHomeBtn").addEventListener(
+  "click",
+  () => showScreen("startScreen")
+);
 
-  // 环境动画
-  bubbles.forEach((bubble) => {
-    bubble.position.y += delta * 1.2;
-
-    if (bubble.position.y > 20) {
-      bubble.position.y = -25;
-    }
-  });
-
-  seaweeds.forEach((weed, i) => {
-    weed.rotation.z =
-      Math.sin(performance.now() * 0.001 + i) * 0.08;
-  });
-
-  if (running) {
-    updatePlayer(delta);
-    updateFish(delta);
-    updateJellyfish(delta);
-    updateCamera(delta);
-
-    hunger -= delta * 0.8;
-
-    if (hunger <= 0) {
-      hunger = 0;
-      health -= delta * 8;
-    }
-
-    if (health <= 0) {
-      health = 0;
-      endGame();
-    }
-
-    if (messageTimer > 0) {
-      messageTimer -= delta;
-
-      if (messageTimer <= 0) {
-        document.getElementById("message").textContent = "";
-      }
-    }
-
-    updateHUD();
-  }
-
-  renderer.render(scene, camera);
-}
-
-animate();
-
-/* =========================
-   浏览器尺寸适配
-========================= */
-
-window.addEventListener("resize", () => {
-  camera.aspect =
-    window.innerWidth / window.innerHeight;
-
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
-});
-
-/* =========================
-   加载失败提示
-========================= */
-
-window.addEventListener("error", (event) => {
-  console.error("游戏错误：", event.message);
-});
+document.getElementById("returnHomeBtn").addEventListener(
+  "click",
+  () => showScreen("startScreen")
+);
 
 </script>
+
 </body>
 </html>
