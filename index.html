@@ -3,1150 +3,344 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>网络灯神 - 猜出你心中的人物</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流浪汉模拟器</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: "Microsoft YaHei", Arial, sans-serif;
-  color: white;
-  background:
-    radial-gradient(circle at 50% 20%, #254d91 0%, transparent 38%),
-    radial-gradient(circle at 20% 80%, #21145c 0%, transparent 40%),
-    linear-gradient(135deg, #050b22, #101b42 55%, #070d27);
-  overflow-x: hidden;
-}
-
-.stars {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.star {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: white;
-  opacity: .65;
-  animation: twinkle 2s infinite alternate;
-}
-
-@keyframes twinkle {
-  from { opacity: .15; transform: scale(.7); }
-  to { opacity: .9; transform: scale(1.5); }
-}
-
-header {
-  text-align: center;
-  padding: 24px 12px 8px;
-  position: relative;
-  z-index: 1;
-}
-
-header h1 {
-  margin: 0;
-  font-size: clamp(32px, 7vw, 55px);
-  color: #ffe58a;
-  text-shadow: 0 0 18px #f6b84d;
-}
-
-header p {
-  color: #b8d5ff;
-  margin-top: 10px;
-  font-size: 14px;
-}
-
-.container {
-  width: min(680px, 94%);
-  margin: 15px auto 45px;
-  position: relative;
-  z-index: 1;
-}
-
-.card {
-  background: rgba(12, 25, 62, .88);
-  border: 1px solid rgba(126, 179, 255, .35);
-  border-radius: 24px;
-  padding: 24px;
-  box-shadow: 0 15px 55px rgba(0,0,0,.35);
-  backdrop-filter: blur(12px);
-}
-
-.genie-area {
-  text-align: center;
-  padding: 5px 0 15px;
-}
-
-.genie {
-  width: 145px;
-  height: 145px;
-  margin: auto;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 94px;
-  background: radial-gradient(circle, #4b91ed, #172b73 70%);
-  box-shadow:
-    0 0 20px #4599ff,
-    0 0 55px rgba(40, 132, 255, .35);
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-.speech {
-  margin: 18px auto 5px;
-  padding: 18px;
-  border-radius: 16px;
-  background: rgba(42, 68, 125, .65);
-  border: 1px solid rgba(153, 195, 255, .3);
-  color: #f3f7ff;
-  line-height: 1.8;
-  font-size: 16px;
-  min-height: 65px;
-}
-
-.progress {
-  height: 7px;
-  background: #26345c;
-  border-radius: 20px;
-  margin: 20px 0 8px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, #52c7ff, #ffe17b);
-  transition: width .3s;
-}
-
-.progress-text {
-  color: #a8c5f5;
-  font-size: 12px;
-  text-align: right;
-}
-
-.question {
-  font-size: 25px;
-  line-height: 1.5;
-  font-weight: bold;
-  text-align: center;
-  margin: 22px 0;
-  min-height: 75px;
-}
-
-.answers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-button {
-  border: 1px solid rgba(255,255,255,.17);
-  border-radius: 13px;
-  padding: 15px 10px;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: .2s;
-}
-
-button:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.2);
-}
-
-button:active {
-  transform: scale(.97);
-}
-
-.answer-btn {
-  background: linear-gradient(135deg, #3159a3, #263c79);
-}
-
-.answer-btn.yes {
-  background: linear-gradient(135deg, #168b78, #176b79);
-}
-
-.answer-btn.no {
-  background: linear-gradient(135deg, #a34557, #702d56);
-}
-
-.answer-btn.unknown {
-  background: linear-gradient(135deg, #555b83, #343c69);
-}
-
-.answer-btn.maybe {
-  background: linear-gradient(135deg, #8b6b2c, #76502b);
-}
-
-.answer-btn.maybe-no {
-  background: linear-gradient(135deg, #76518b, #503c78);
-}
-
-.primary {
-  background: linear-gradient(135deg, #f0bd55, #d9822c);
-  color: #26152c;
-  border: none;
-  box-shadow: 0 5px 20px rgba(245, 171, 65, .25);
-}
-
-.secondary {
-  background: #27365f;
-}
-
-.full {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.screen {
-  display: none;
-}
-
-.screen.active {
-  display: block;
-}
-
-.center {
-  text-align: center;
-}
-
-.result-icon {
-  font-size: 85px;
-  margin: 15px 0;
-}
-
-.result-name {
-  font-size: 32px;
-  color: #ffe58a;
-  margin: 12px 0;
-}
-
-.result-desc {
-  color: #bfd6ff;
-  line-height: 1.8;
-}
-
-.result-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 22px;
-}
-
-.small {
-  color: #a9c2e9;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.counter {
-  color: #ffe58a;
-  font-size: 13px;
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-.candidate-list {
-  display: grid;
-  gap: 9px;
-  margin-top: 15px;
-}
-
-.candidate {
-  background: rgba(65, 95, 155, .35);
-  padding: 13px;
-  border-radius: 12px;
-  border: 1px solid rgba(150,190,255,.18);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.candidate button {
-  padding: 8px 13px;
-  font-size: 13px;
-  background: #3159a3;
-}
-
-footer {
-  text-align: center;
-  color: #7f9bc9;
-  font-size: 12px;
-  padding: 18px;
-}
-
-@media(max-width: 480px) {
-  .card { padding: 17px; }
-  .genie { width: 120px; height: 120px; font-size: 78px; }
-  .question { font-size: 21px; }
-  .answers { gap: 9px; }
-  button { font-size: 14px; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:12px;left:12px;z-index:3;background:#101820dd;padding:14px;border-radius:12px;min-width:190px}
+.stat{margin:8px 0;font-size:13px}
+.bar{height:8px;background:#444;border-radius:8px;overflow:hidden;margin-top:4px}
+.fill{height:100%;background:#5bd18a;width:100%}
+#money{color:#ffd34e;font-size:21px;font-weight:bold}
+#help{position:fixed;bottom:12px;left:12px;background:#101820dd;padding:12px;border-radius:10px;font-size:12px;line-height:1.8}
+#prompt{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);font-size:20px;text-shadow:0 2px 5px black;pointer-events:none}
+#actions{position:fixed;right:15px;bottom:15px;display:flex;flex-direction:column;gap:8px}
+button{background:#247d60;color:white;border:0;padding:12px 18px;border-radius:9px;font-size:14px;cursor:pointer}
+button:hover{background:#35a77e}
+#menu{position:fixed;inset:0;background:#07111bea;display:flex;align-items:center;justify-content:center;z-index:5}
+.panel{background:#172b35;padding:30px;border-radius:16px;text-align:center;width:min(90%,420px)}
+.panel h1{font-size:34px}
+.panel p{color:#bdcbd1;line-height:1.7}
+#notice{position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#172b35;padding:12px 20px;border-radius:9px;display:none;z-index:6}
+#cross{position:fixed;top:50%;left:50%;font-size:20px;transform:translate(-50%,-50%);pointer-events:none;color:#ffffffaa}
+#inventory{position:fixed;right:12px;top:12px;background:#101820dd;padding:12px;border-radius:10px;font-size:13px}
 </style>
 </head>
-
 <body>
 
-<div class="stars" id="stars"></div>
-
-<header>
-  <h1>🧞 网络灯神</h1>
-  <p>你心里想的那个人，我一定尽力猜出来！</p>
-</header>
-
-<div class="container">
-
-  <!-- 开始界面 -->
-  <section class="card screen active" id="startScreen">
-    <div class="genie-area">
-      <div class="genie">🧞</div>
-      <div class="speech">
-        欢迎来到神秘的灯神世界！<br>
-        在心里想好一个人物，不要告诉我。<br>
-        我会通过一系列问题猜出他是谁。
-      </div>
-    </div>
-
-    <button class="primary full" id="startBtn">
-      ✨ 开始挑战
-    </button>
-
-    <p class="small center">
-      可以想现实人物、动漫人物、游戏人物或电影角色。<br>
-      本游戏使用本地人物数据库进行推理。
-    </p>
-  </section>
-
-  <!-- 问题界面 -->
-  <section class="card screen" id="questionScreen">
-    <div class="genie-area">
-      <div class="genie">🧞</div>
-    </div>
-
-    <div class="counter" id="counter">第 1 个问题</div>
-
-    <div class="progress">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-
-    <div class="progress-text" id="progressText">
-      推理进度：0%
-    </div>
-
-    <div class="speech" id="speech">
-      让我想一想……
-    </div>
-
-    <div class="question" id="question">
-      你想的人物是真实存在的吗？
-    </div>
-
-    <div class="answers">
-      <button class="answer-btn yes" data-answer="yes">是</button>
-      <button class="answer-btn no" data-answer="no">不是</button>
-      <button class="answer-btn maybe" data-answer="probably">可能是</button>
-      <button class="answer-btn maybe-no" data-answer="probablyNot">可能不是</button>
-      <button class="answer-btn unknown" data-answer="unknown" style="grid-column:1/3">
-        不知道 / 不确定
-      </button>
-    </div>
-
-    <button class="secondary full" id="restartQuestionBtn">
-      重新开始
-    </button>
-  </section>
-
-  <!-- 猜测界面 -->
-  <section class="card screen" id="guessScreen">
-    <div class="genie-area">
-      <div class="genie">🧞</div>
-    </div>
-
-    <div class="speech center">
-      哼哼……我已经找到线索了！<br>
-      让我猜猜看……
-    </div>
-
-    <div class="center">
-      <div class="result-icon">🔮</div>
-      <div style="color:#bcd5ff">你想的人物是不是：</div>
-      <div class="result-name" id="guessName">人物名称</div>
-      <div class="result-desc" id="guessDesc">人物介绍</div>
-    </div>
-
-    <div class="result-buttons">
-      <button class="primary" id="correctBtn">🎉 猜对了！</button>
-      <button class="secondary" id="wrongBtn">❌ 猜错了</button>
-    </div>
-  </section>
-
-  <!-- 猜对界面 -->
-  <section class="card screen" id="successScreen">
-    <div class="genie-area">
-      <div class="genie">🧞</div>
-    </div>
-
-    <div class="center">
-      <div class="result-icon">🎉</div>
-      <h2 style="color:#ffe58a">哈哈！被我猜中了！</h2>
-      <p class="result-desc" id="successDesc">
-        灯神的推理能力果然厉害！
-      </p>
-      <h3 id="successCount">成功猜中：1 次</h3>
-      <button class="primary full" id="playAgainBtn">
-        再挑战一次
-      </button>
-      <button class="secondary full" id="homeBtn">
-        返回首页
-      </button>
-    </div>
-  </section>
-
-  <!-- 猜错后的候选界面 -->
-  <section class="card screen" id="wrongScreen">
-    <div class="genie-area">
-      <div class="genie">🧞</div>
-    </div>
-
-    <div class="speech">
-      哎呀！看来我还需要更多线索。<br>
-      下面这些人物中，有你想的吗？
-    </div>
-
-    <div class="candidate-list" id="candidateList"></div>
-
-    <button class="secondary full" id="continueBtn">
-      这些都不是，继续提问
-    </button>
-
-    <button class="secondary full" id="backHomeBtn">
-      返回首页
-    </button>
-  </section>
-
-  <!-- 最终未猜中界面 -->
-  <section class="card screen" id="notFoundScreen">
-    <div class="genie-area">
-      <div class="genie">🧞</div>
-    </div>
-
-    <div class="center">
-      <div class="result-icon">🤔</div>
-      <h2 style="color:#ffe58a">这次难倒我了！</h2>
-      <p class="result-desc">
-        这个人物可能不在我的本地数据库里。<br>
-        第一版还没有覆盖所有人物。
-      </p>
-      <button class="primary full" id="tryAgainBtn">
-        再玩一次
-      </button>
-      <button class="secondary full" id="returnHomeBtn">
-        返回首页
-      </button>
-    </div>
-  </section>
-
+<div id="menu">
+ <div class="panel">
+  <h1>流浪汉模拟器</h1>
+  <p>从城市街头开始，寻找工作、赚钱、购买食物，找到属于自己的住所。</p>
+  <p>WASD 移动 · 鼠标观察 · E 互动</p>
+  <button id="start">开始游戏</button>
+  <button id="load">读取存档</button>
+ </div>
 </div>
 
-<footer>
-  ORIGINAL GENIE GAME · 第一版本地推理系统
-</footer>
+<div id="hud">
+ <div style="font-size:12px;color:#aaa">当前资产</div>
+ <div id="money">￥ 50</div>
+ <div class="stat">饥饿 <span id="hungerText">100</span><div class="bar"><div id="hunger" class="fill"></div></div></div>
+ <div class="stat">口渴 <span id="thirstText">100</span><div class="bar"><div id="thirst" class="fill"></div></div></div>
+ <div class="stat">体力 <span id="energyText">100</span><div class="bar"><div id="energy" class="fill"></div></div></div>
+ <div class="stat">时间：<span id="clock">08:00</span></div>
+ <div class="stat">住所：<span id="home">无</span></div>
+</div>
 
+<div id="inventory">背包：<span id="items">空</span></div>
+<div id="cross">+</div>
+<div id="prompt">寻找工作，开始生存</div>
+<div id="notice"></div>
+
+<div id="help">
+ WASD：移动<br>
+ 鼠标：观察<br>
+ E：互动<br>
+ Shift：奔跑<br>
+ ESC：释放鼠标
+</div>
+
+<div id="actions">
+ <button id="interact">互动 E</button>
+ <button id="save">保存游戏</button>
+ <button id="shop">商店</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-/* ============================
-   星空背景
-============================ */
+(()=>{
+"use strict";
 
-const stars = document.getElementById("stars");
+const $=id=>document.getElementById(id);
+let money=50,hunger=100,thirst=100,energy=100;
+let hour=8,minute=0,hasHome=false;
+let inventory={食物:0,水:0,废品:0};
+let running=false,locked=false;
+let keys={},near=null;
+let player={x:0,z:5,speed:5};
+let yaw=0,pitch=0;
+let last=performance.now();
 
-for (let i = 0; i < 90; i++) {
-  const star = document.createElement("div");
-  star.className = "star";
-  star.style.left = Math.random() * 100 + "%";
-  star.style.top = Math.random() * 100 + "%";
-  star.style.animationDelay = Math.random() * 3 + "s";
-  stars.appendChild(star);
+function notice(t){
+ $("notice").textContent=t;
+ $("notice").style.display="block";
+ setTimeout(()=>$("notice").style.display="none",2200);
 }
 
-/* ============================
-   人物数据库
-   true = 是
-   false = 不是
-============================ */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8297a4);
+scene.fog=new THREE.Fog(0x8297a4,35,130);
 
-const characters = [
-  {
-    name:"孙悟空",
-    desc:"《西游记》中的齐天大圣。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:true,
-    human:false, japanese:false, famous:true,
-    old:true, cartoon:true, weapon:true,
-    singer:false, sport:false
-  },
-  {
-    name:"鸣人",
-    desc:"《火影忍者》的主角，梦想成为火影。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:true,
-    human:true, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"路飞",
-    desc:"《海贼王》的主角，梦想成为海贼王。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:true,
-    human:true, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"柯南",
-    desc:"《名侦探柯南》中的小侦探。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:false,
-    human:true, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"哆啦A梦",
-    desc:"来自未来的蓝色机器猫。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:true,
-    human:false, japanese:true, famous:true,
-    old:true, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"初音未来",
-    desc:"著名的虚拟歌姬。",
-    real:false, male:false, anime:true, game:true,
-    movie:false, hero:false, superpower:false,
-    human:false, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:true, sport:false
-  },
-  {
-    name:"皮卡丘",
-    desc:"《宝可梦》中的黄色电气宝可梦。",
-    real:false, male:true, anime:true, game:true,
-    movie:false, hero:true, superpower:true,
-    human:false, japanese:true, famous:true,
-    old:true, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"艾伦",
-    desc:"《进击的巨人》的主角。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:true,
-    human:true, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"炭治郎",
-    desc:"《鬼灭之刃》的主角。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:false,
-    human:true, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:true,
-    singer:false, sport:false
-  },
-  {
-    name:"五条悟",
-    desc:"《咒术回战》中的强大咒术师。",
-    real:false, male:true, anime:true, game:false,
-    movie:false, hero:true, superpower:true,
-    human:true, japanese:true, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"蜘蛛侠",
-    desc:"拥有蜘蛛能力的超级英雄。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:true, superpower:true,
-    human:true, japanese:false, famous:true,
-    old:false, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"钢铁侠",
-    desc:"漫威宇宙中的天才英雄。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:true, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:true,
-    singer:false, sport:false
-  },
-  {
-    name:"蝙蝠侠",
-    desc:"哥谭市的黑暗骑士。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:true, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:true,
-    singer:false, sport:false
-  },
-  {
-    name:"超人",
-    desc:"来自氪星的超级英雄。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:true, superpower:true,
-    human:false, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"小丑",
-    desc:"哥谭市著名的反派角色。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"马里奥",
-    desc:"任天堂著名游戏角色。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:true, superpower:false,
-    human:true, japanese:true, famous:true,
-    old:true, cartoon:true, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"林克",
-    desc:"《塞尔达传说》的主角。",
-    real:false, male:true, anime:false, game:true,
-    movie:false, hero:true, superpower:true,
-    human:true, japanese:true, famous:true,
-    old:true, cartoon:true, weapon:true,
-    singer:false, sport:false
-  },
-  {
-    name:"史蒂夫",
-    desc:"《我的世界》的经典玩家角色。",
-    real:false, male:true, anime:false, game:true,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:true, weapon:true,
-    singer:false, sport:false
-  },
-  {
-    name:"爱因斯坦",
-    desc:"著名的理论物理学家。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"牛顿",
-    desc:"著名的物理学家和数学家。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"爱因斯坦",
-    desc:"以相对论闻名的科学家。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"迈克尔·杰克逊",
-    desc:"世界著名流行音乐歌手。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:true, sport:false
-  },
-  {
-    name:"泰勒·斯威夫特",
-    desc:"著名的美国创作歌手。",
-    real:true, male:false, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:false, cartoon:false, weapon:false,
-    singer:true, sport:false
-  },
-  {
-    name:"梅西",
-    desc:"世界著名的阿根廷足球运动员。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:false, cartoon:false, weapon:false,
-    singer:false, sport:true
-  },
-  {
-    name:"C罗",
-    desc:"著名的葡萄牙足球运动员。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:false, cartoon:false, weapon:false,
-    singer:false, sport:true
-  },
-  {
-    name:"成龙",
-    desc:"著名的中国演员和动作电影明星。",
-    real:true, male:true, anime:false, game:false,
-    movie:true, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"周杰伦",
-    desc:"著名的华语歌手和音乐人。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:false, cartoon:false, weapon:false,
-    singer:true, sport:false
-  },
-  {
-    name:"特朗普",
-    desc:"美国政治人物。",
-    real:true, male:true, anime:false, game:false,
-    movie:false, hero:false, superpower:false,
-    human:true, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"哈利·波特",
-    desc:"魔法世界中的年轻巫师。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:true, superpower:true,
-    human:true, japanese:false, famous:true,
-    old:false, cartoon:false, weapon:false,
-    singer:false, sport:false
-  },
-  {
-    name:"伏地魔",
-    desc:"《哈利·波特》中的黑魔法反派。",
-    real:false, male:true, anime:false, game:true,
-    movie:true, hero:false, superpower:true,
-    human:false, japanese:false, famous:true,
-    old:true, cartoon:false, weapon:false,
-    singer:false, sport:false
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,200);
+camera.position.set(0,1.7,5);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xc9ddff,0x514b43,1.5));
+const sun=new THREE.DirectionalLight(0xffe1b0,2);
+sun.position.set(-20,35,20);
+sun.castShadow=true;
+scene.add(sun);
+
+function material(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.9});
+}
+function cube(x,y,z,sx,sy,sz,color){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material(color));
+ o.position.set(x,y,z);
+ o.castShadow=true;o.receiveShadow=true;
+ scene.add(o);
+ return o;
+}
+
+cube(0,-.2,0,180,.4,180,0x555b59);
+for(let i=-80;i<=80;i+=8){
+ cube(i,.015,0,.12,.02,180,0xb5b09a);
+ cube(0,.02,i,180,.02,.12,0xb5b09a);
+}
+
+// 城市建筑
+for(let x=-60;x<=60;x+=15){
+ for(let z=-60;z<=60;z+=18){
+  if(Math.abs(x)<12&&Math.abs(z)<15)continue;
+  let h=8+Math.random()*18;
+  let w=7+Math.random()*4;
+  let b=cube(x,h/2,z,w,h,9,
+   [0x777c83,0x77736d,0x9b9285,0x596b79][Math.floor(Math.random()*4)]);
+  // 窗户
+  for(let y=2;y<h-1;y+=3){
+   for(let dx=-w/2+1;dx<w/2;dx+=2){
+    cube(x+dx,y,z-4.56,.8,1,.08,0x9ac2ce);
+   }
   }
-];
-
-/* ============================
-   问题数据库
-============================ */
-
-const questions = [
-  {key:"real", text:"你想的人物是真实存在过的吗？"},
-  {key:"male", text:"这个人物是男性吗？"},
-  {key:"anime", text:"这个人物来自日本动漫吗？"},
-  {key:"game", text:"这个人物来自电子游戏吗？"},
-  {key:"movie", text:"这个人物出现在电影或影视作品里吗？"},
-  {key:"hero", text:"这个人物是英雄或正面角色吗？"},
-  {key:"superpower", text:"这个人物拥有超能力或特殊力量吗？"},
-  {key:"human", text:"这个人物属于人类吗？"},
-  {key:"japanese", text:"这个人物与日本作品或日本文化有关吗？"},
-  {key:"famous", text:"这个人物在世界范围内很有名吗？"},
-  {key:"old", text:"这个人物或角色已经出现很多年了吗？"},
-  {key:"cartoon", text:"这个人物有卡通或动画形象吗？"},
-  {key:"weapon", text:"这个人物经常使用武器吗？"},
-  {key:"singer", text:"这个人物是一位歌手或音乐角色吗？"},
-  {key:"sport", text:"这个人物与体育运动有关吗？"}
-];
-
-/* ============================
-   游戏状态
-============================ */
-
-let candidates = [];
-let askedQuestions = [];
-let questionCount = 0;
-let currentGuess = null;
-let guessedWrong = [];
-let wins = 0;
-let maxQuestions = 12;
-
-const screens = [
-  "startScreen",
-  "questionScreen",
-  "guessScreen",
-  "successScreen",
-  "wrongScreen",
-  "notFoundScreen"
-];
-
-function showScreen(id) {
-  screens.forEach(screen => {
-    document.getElementById(screen).classList.remove("active");
-  });
-
-  document.getElementById(id).classList.add("active");
+ }
 }
 
-/* ============================
-   答案概率
-============================ */
-
-function answerProbability(answer) {
-  if (answer === "yes") return 0.95;
-  if (answer === "no") return 0.05;
-  if (answer === "probably") return 0.75;
-  if (answer === "probablyNot") return 0.25;
-  return 0.5;
+// 街灯
+for(let x=-40;x<=40;x+=20){
+ for(let z=-40;z<=40;z+=20){
+  cube(x,2.5,z,.15,5,.15,0x333333);
+  cube(x,5,z,.9,.15,.5,0xffe4a2);
+ }
 }
 
-/* ============================
-   人物匹配评分
-============================ */
-
-function calculateScore(character) {
-  let score = 0;
-
-  for (const answer of askedQuestions) {
-    const value = character[answer.key];
-
-    const probability = answerProbability(answer.answer);
-
-    const match = value ? probability : 1 - probability;
-
-    score += Math.log(Math.max(0.001, match));
-  }
-
-  return score;
+// NPC和交互点
+const objects=[];
+function marker(name,x,z,color,action){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.2,12),material(color));
+ base.position.y=.1;g.add(base);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.9,4,8),material(0x304c62));
+ body.position.y=1;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,12),material(0xe2b994));
+ head.position.y=1.8;g.add(head);
+ g.position.set(x,0,z);scene.add(g);
+ objects.push({name,x,z,action});
 }
-
-function sortCandidates() {
-  candidates.sort((a, b) => calculateScore(b) - calculateScore(a));
-}
-
-/* ============================
-   选择最佳问题
-============================ */
-
-function chooseQuestion() {
-  let bestQuestion = null;
-  let bestValue = -1;
-
-  const pool = candidates.length
-    ? candidates
-    : characters;
-
-  for (const question of questions) {
-    if (askedQuestions.some(q => q.key === question.key)) {
-      continue;
-    }
-
-    let yesCount = 0;
-    let noCount = 0;
-
-    pool.forEach(character => {
-      if (character[question.key]) yesCount++;
-      else noCount++;
-    });
-
-    if (yesCount === 0 || noCount === 0) {
-      continue;
-    }
-
-    const ratio = Math.min(yesCount, noCount) / pool.length;
-
-    if (ratio > bestValue) {
-      bestValue = ratio;
-      bestQuestion = question;
-    }
-  }
-
-  return bestQuestion;
-}
-
-/* ============================
-   显示问题
-============================ */
-
-function nextQuestion() {
-  sortCandidates();
-
-  if (candidates.length === 0) {
-    showScreen("notFoundScreen");
-    return;
-  }
-
-  if (
-    questionCount >= maxQuestions ||
-    candidates.length <= 1
-  ) {
-    makeGuess();
-    return;
-  }
-
-  const question = chooseQuestion();
-
-  if (!question) {
-    makeGuess();
-    return;
-  }
-
-  questionCount++;
-
-  document.getElementById("counter").textContent =
-    "第 " + questionCount + " 个问题";
-
-  document.getElementById("question").textContent =
-    question.text;
-
-  document.getElementById("speech").textContent =
-    questionCount < 4
-      ? "嗯……让我先了解一下这个人物。"
-      : questionCount < 8
-        ? "线索越来越清楚了！"
-        : "我已经快知道答案了！";
-
-  const progress = Math.min(
-    100,
-    Math.round(questionCount / maxQuestions * 100)
-  );
-
-  document.getElementById("progressFill").style.width =
-    progress + "%";
-
-  document.getElementById("progressText").textContent =
-    "推理进度：" + progress + "%";
-
-  window.currentQuestion = question;
-}
-
-/* ============================
-   处理玩家回答
-============================ */
-
-function handleAnswer(answer) {
-  const question = window.currentQuestion;
-
-  if (!question) return;
-
-  askedQuestions.push({
-    key: question.key,
-    answer: answer
-  });
-
-  const probability = answerProbability(answer);
-
-  candidates = candidates.filter(character => {
-    const value = character[question.key];
-
-    const likelihood = value
-      ? probability
-      : 1 - probability;
-
-    return likelihood >= 0.05;
-  });
-
-  sortCandidates();
-
-  nextQuestion();
-}
-
-document.querySelectorAll("[data-answer]").forEach(button => {
-  button.addEventListener("click", () => {
-    handleAnswer(button.dataset.answer);
-  });
+marker("废品回收站",-8,0,0xd6a64b,()=>{
+ if(inventory.废品<=0){notice("你没有可回收的废品");return}
+ inventory.废品--;
+ money+=15;notice("卖出废品，获得15元");
+});
+marker("工作中介",8,0,0x56ad85,()=>{
+ if(energy<15){notice("体力不足，先休息一下");return}
+ energy-=15;money+=45;
+ notice("完成临时工作，赚到45元");
+});
+marker("便利商店",0,-12,0x5d91c7,()=>openShop());
+marker("休息地点",0,15,0x9a80bf,()=>{
+ if(money>=10){money-=10;energy=100;hunger=Math.max(0,hunger-3);notice("休息完成，体力恢复")}
+ else notice("需要10元休息费");
+});
+marker("住宅出租处",18,12,0xb69a69,()=>{
+ if(hasHome){notice("你已经有自己的住所");return}
+ if(money>=200){money-=200;hasHome=true;notice("租房成功！现在有住所了")}
+ else notice("租房需要200元");
 });
 
-/* ============================
-   最终猜测
-============================ */
-
-function makeGuess() {
-  sortCandidates();
-
-  if (!candidates.length) {
-    showScreen("notFoundScreen");
-    return;
-  }
-
-  currentGuess = candidates[0];
-
-  document.getElementById("guessName").textContent =
-    currentGuess.name;
-
-  document.getElementById("guessDesc").textContent =
-    currentGuess.desc;
-
-  document.getElementById("speech").textContent =
-    "我已经推理完毕！";
-
-  showScreen("guessScreen");
+// 摄像机移动
+function updateCamera(){
+ camera.position.set(player.x,1.7,player.z);
+ camera.rotation.order="YXZ";
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
 }
 
-/* ============================
-   猜对
-============================ */
-
-document.getElementById("correctBtn").addEventListener("click", () => {
-  wins++;
-
-  document.getElementById("successDesc").textContent =
-    "我只用了 " + questionCount +
-    " 个问题，就猜出了 " + currentGuess.name + "！";
-
-  document.getElementById("successCount").textContent =
-    "成功猜中：" + wins + " 次";
-
-  showScreen("successScreen");
-});
-
-/* ============================
-   猜错
-============================ */
-
-document.getElementById("wrongBtn").addEventListener("click", () => {
-  guessedWrong.push(currentGuess);
-
-  const list = document.getElementById("candidateList");
-  list.innerHTML = "";
-
-  const options = candidates
-    .filter(c => !guessedWrong.includes(c))
-    .slice(0, 5);
-
-  if (!options.length) {
-    showScreen("notFoundScreen");
-    return;
-  }
-
-  options.forEach(character => {
-    const item = document.createElement("div");
-    item.className = "candidate";
-
-    const name = document.createElement("span");
-    name.textContent = character.name;
-
-    const choose = document.createElement("button");
-    choose.textContent = "就是他！";
-
-    choose.addEventListener("click", () => {
-      currentGuess = character;
-
-      document.getElementById("successDesc").textContent =
-        "原来你想的是 " + character.name + "！";
-
-      wins++;
-
-      document.getElementById("successCount").textContent =
-        "成功猜中：" + wins + " 次";
-
-      showScreen("successScreen");
-    });
-
-    item.appendChild(name);
-    item.appendChild(choose);
-    list.appendChild(item);
-  });
-
-  showScreen("wrongScreen");
-});
-
-/* ============================
-   继续提问
-============================ */
-
-document.getElementById("continueBtn").addEventListener("click", () => {
-  if (guessedWrong.length) {
-    candidates = candidates.filter(c => !guessedWrong.includes(c));
-  }
-
-  if (candidates.length === 0) {
-    showScreen("notFoundScreen");
-    return;
-  }
-
-  nextQuestion();
-});
-
-/* ============================
-   开始游戏
-============================ */
-
-function startGame() {
-  candidates = characters.slice();
-  askedQuestions = [];
-  guessedWrong = [];
-  questionCount = 0;
-  currentGuess = null;
-  window.currentQuestion = null;
-
-  showScreen("questionScreen");
-  nextQuestion();
+function interact(){
+ if(!running)return;
+ let best=null,dist=3.5;
+ objects.forEach(o=>{
+  let d=Math.hypot(player.x-o.x,player.z-o.z);
+  if(d<dist){dist=d;best=o}
+ });
+ if(best){best.action()}
+ else{
+  inventory.废品++;
+  notice("捡到了一份废品！可以拿去回收站卖钱");
+ }
+ updateUI();
 }
 
-document.getElementById("startBtn").addEventListener(
-  "click",
-  startGame
-);
+function openShop(){
+ let choice=prompt("便利商店\n1. 食物 10元\n2. 水 5元\n3. 离开");
+ if(choice==="1"){
+  if(money>=10){money-=10;inventory.食物++;notice("购买了食物")}
+  else notice("钱不够");
+ }
+ if(choice==="2"){
+  if(money>=5){money-=5;inventory.水++;notice("购买了水")}
+  else notice("钱不够");
+ }
+ updateUI();
+}
 
-document.getElementById("playAgainBtn").addEventListener(
-  "click",
-  startGame
-);
+function updateUI(){
+ $("money").textContent="￥ "+money;
+ ["hunger","thirst","energy"].forEach(k=>{
+  $(k).style.width=({hunger,thirst,energy})[k]+"%";
+  $(k+"Text").textContent=Math.round(({hunger,thirst,energy})[k]);
+ });
+ $("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");
+ $("home").textContent=hasHome?"已租房":"无";
+ $("items").textContent=Object.entries(inventory).map(([k,v])=>k+":"+v).join(" ");
+}
 
-document.getElementById("tryAgainBtn").addEventListener(
-  "click",
-  startGame
-);
+function save(){
+ const data={money,hunger,thirst,energy,hour,minute,hasHome,inventory,player};
+ localStorage.setItem("homelessSimulatorSave",JSON.stringify(data));
+ notice("存档成功！");
+}
+function load(){
+ try{
+  let d=JSON.parse(localStorage.getItem("homelessSimulatorSave"));
+  if(!d){notice("没有找到存档");return}
+  money=d.money;hunger=d.hunger;thirst=d.thirst;
+  energy=d.energy;hour=d.hour;minute=d.minute;
+  hasHome=d.hasHome;inventory=d.inventory;
+  player=d.player;updateCamera();updateUI();
+  $("menu").style.display="none";
+  running=true;
+  renderer.domElement.requestPointerLock();
+  notice("读取存档成功");
+ }catch(e){notice("存档读取失败")}
+}
 
-document.getElementById("restartQuestionBtn").addEventListener(
-  "click",
-  startGame
-);
+function start(){
+ running=true;
+ $("menu").style.display="none";
+ renderer.domElement.requestPointerLock();
+ updateCamera();
+}
 
-document.getElementById("homeBtn").addEventListener(
-  "click",
-  () => showScreen("startScreen")
-);
+$("start").onclick=start;
+$("load").onclick=load;
+$("interact").onclick=interact;
+$("save").onclick=save;
+$("shop").onclick=openShop;
 
-document.getElementById("backHomeBtn").addEventListener(
-  "click",
-  () => showScreen("startScreen")
-);
+renderer.domElement.addEventListener("click",()=>{
+ if(running&&!locked)renderer.domElement.requestPointerLock();
+});
+document.addEventListener("pointerlockchange",()=>{
+ locked=document.pointerLockElement===renderer.domElement;
+});
+document.addEventListener("mousemove",e=>{
+ if(!locked)return;
+ yaw-=e.movementX*.002;
+ pitch-=e.movementY*.002;
+ pitch=Math.max(-1.4,Math.min(1.4,pitch));
+ updateCamera();
+});
+document.addEventListener("keydown",e=>{
+ keys[e.code]=true;
+ if(e.code==="KeyE")interact();
+ if(e.code==="Escape")locked=false;
+});
+document.addEventListener("keyup",e=>keys[e.code]=false);
 
-document.getElementById("returnHomeBtn").addEventListener(
-  "click",
-  () => showScreen("startScreen")
-);
+function tick(dt){
+ if(!running)return;
 
+ let forward=0,side=0;
+ if(keys.KeyW)forward++;
+ if(keys.KeyS)forward--;
+ if(keys.KeyD)side++;
+ if(keys.KeyA)side--;
+
+ let length=Math.hypot(forward,side);
+ if(length){
+  forward/=length;side/=length;
+  let speed=keys.ShiftLeft?8:5;
+  if(energy<=0)speed=2;
+  let dx=(side*Math.cos(yaw)-forward*Math.sin(yaw))*speed*dt;
+  let dz=(-side*Math.sin(yaw)-forward*Math.cos(yaw))*speed*dt;
+  player.x=Math.max(-82,Math.min(82,player.x+dx));
+  player.z=Math.max(-82,Math.min(82,player.z+dz));
+  energy=Math.max(0,energy-dt*(keys.ShiftLeft?2.5:.25));
+ }else{
+  energy=Math.min(100,energy+dt*1.5);
+ }
+
+ hunger=Math.max(0,hunger-dt*.18);
+ thirst=Math.max(0,thirst-dt*.28);
+ if(hunger===0||thirst===0)energy=Math.max(0,energy-dt*1.2);
+
+ minute+=dt*3;
+ if(minute>=60){hour=(hour+1)%24;minute=0}
+
+ near=null;
+ objects.forEach(o=>{
+  if(Math.hypot(player.x-o.x,player.z-o.z)<3.5)near=o;
+ });
+ $("prompt").textContent=near?"按 E 互动："+near.name:"探索城市，寻找赚钱机会";
+ updateCamera();
+ updateUI();
+}
+
+function animate(now){
+ requestAnimationFrame(animate);
+ let dt=Math.min((now-last)/1000,.05);last=now;
+ tick(dt);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+updateUI();
+})();
 </script>
-
 </body>
 </html>
