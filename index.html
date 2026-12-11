@@ -1,4 +1,4 @@
-
+<meta name="viewport" content="width=device-width,initial-scale=1
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -7,25 +7,28 @@
 <title>流浪汉模拟器</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh}
-#hud{position:fixed;top:12px;left:12px;z-index:3;background:#101820dd;padding:14px;border-radius:12px;min-width:190px}
-.stat{margin:8px 0;font-size:13px}
+body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif}
+canvas{display:block}
+#hud{position:fixed;top:12px;left:12px;z-index:3;background:#101820dd;padding:14px;border-radius:12px;width:210px}
+#money{font-size:24px;color:#ffd34e;font-weight:bold}
+.stat{font-size:13px;margin:9px 0}
 .bar{height:8px;background:#444;border-radius:8px;overflow:hidden;margin-top:4px}
-.fill{height:100%;background:#5bd18a;width:100%}
-#money{color:#ffd34e;font-size:21px;font-weight:bold}
-#help{position:fixed;bottom:12px;left:12px;background:#101820dd;padding:12px;border-radius:10px;font-size:12px;line-height:1.8}
-#prompt{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);font-size:20px;text-shadow:0 2px 5px black;pointer-events:none}
-#actions{position:fixed;right:15px;bottom:15px;display:flex;flex-direction:column;gap:8px}
-button{background:#247d60;color:white;border:0;padding:12px 18px;border-radius:9px;font-size:14px;cursor:pointer}
-button:hover{background:#35a77e}
-#menu{position:fixed;inset:0;background:#07111bea;display:flex;align-items:center;justify-content:center;z-index:5}
-.panel{background:#172b35;padding:30px;border-radius:16px;text-align:center;width:min(90%,420px)}
-.panel h1{font-size:34px}
-.panel p{color:#bdcbd1;line-height:1.7}
-#notice{position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#172b35;padding:12px 20px;border-radius:9px;display:none;z-index:6}
-#cross{position:fixed;top:50%;left:50%;font-size:20px;transform:translate(-50%,-50%);pointer-events:none;color:#ffffffaa}
+.fill{height:100%;background:#50cb88;width:100%}
 #inventory{position:fixed;right:12px;top:12px;background:#101820dd;padding:12px;border-radius:10px;font-size:13px}
+#help{position:fixed;bottom:12px;left:12px;background:#101820dd;padding:12px;border-radius:10px;font-size:12px;line-height:1.8}
+#prompt{position:fixed;top:48%;left:50%;transform:translate(-50%,-50%);font-size:18px;text-shadow:0 2px 5px black;pointer-events:none;text-align:center}
+#cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#actions{position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+button{border:0;border-radius:9px;padding:12px 18px;background:#247d60;color:white;font-size:14px;cursor:pointer}
+button:hover{background:#35a77e}
+#menu{position:fixed;inset:0;background:#07111bed;display:flex;align-items:center;justify-content:center;z-index:10}
+.panel{background:#172b35;padding:28px;border-radius:16px;text-align:center;width:min(90%,420px)}
+.panel h1{font-size:32px}
+.panel p{color:#c4d1d6;line-height:1.8}
+#notice{position:fixed;top:15%;left:50%;transform:translateX(-50%);background:#172b35;padding:13px 20px;border-radius:9px;display:none;z-index:20;text-align:center}
+#shopPanel{display:none;position:fixed;inset:0;background:#000b;z-index:8;align-items:center;justify-content:center}
+#shopPanel .panel{width:min(90%,350px)}
+#shopPanel button{margin:5px}
 </style>
 </head>
 <body>
@@ -33,31 +36,37 @@ button:hover{background:#35a77e}
 <div id="menu">
  <div class="panel">
   <h1>流浪汉模拟器</h1>
-  <p>从城市街头开始，寻找工作、赚钱、购买食物，找到属于自己的住所。</p>
+  <p>从城市街头开始你的新生活。<br>寻找工作、赚钱、购买食物，努力拥有自己的住所。</p>
   <p>WASD 移动 · 鼠标观察 · E 互动</p>
   <button id="start">开始游戏</button>
   <button id="load">读取存档</button>
+  <p id="loadingText">正在准备游戏...</p>
  </div>
 </div>
 
 <div id="hud">
  <div style="font-size:12px;color:#aaa">当前资产</div>
- <div id="money">￥ 50</div>
- <div class="stat">饥饿 <span id="hungerText">100</span><div class="bar"><div id="hunger" class="fill"></div></div></div>
- <div class="stat">口渴 <span id="thirstText">100</span><div class="bar"><div id="thirst" class="fill"></div></div></div>
- <div class="stat">体力 <span id="energyText">100</span><div class="bar"><div id="energy" class="fill"></div></div></div>
+ <div id="money">￥50</div>
+ <div class="stat">饥饿 <span id="hungerText">100</span>
+  <div class="bar"><div id="hunger" class="fill"></div></div>
+ </div>
+ <div class="stat">口渴 <span id="thirstText">100</span>
+  <div class="bar"><div id="thirst" class="fill"></div></div>
+ </div>
+ <div class="stat">体力 <span id="energyText">100</span>
+  <div class="bar"><div id="energy" class="fill"></div></div>
+ </div>
  <div class="stat">时间：<span id="clock">08:00</span></div>
  <div class="stat">住所：<span id="home">无</span></div>
 </div>
 
 <div id="inventory">背包：<span id="items">空</span></div>
 <div id="cross">+</div>
-<div id="prompt">寻找工作，开始生存</div>
-<div id="notice"></div>
+<div id="prompt">欢迎来到城市</div>
 
 <div id="help">
- WASD：移动<br>
- 鼠标：观察<br>
+ W A S D：移动<br>
+ 鼠标：观察方向<br>
  E：互动<br>
  Shift：奔跑<br>
  ESC：释放鼠标
@@ -69,124 +78,207 @@ button:hover{background:#35a77e}
  <button id="shop">商店</button>
 </div>
 
+<div id="shopPanel">
+ <div class="panel">
+  <h2>便利商店</h2>
+  <p>购买生存用品</p>
+  <button id="buyFood">购买食物 ￥10</button>
+  <button id="buyWater">购买水 ￥5</button>
+  <button id="closeShop">离开商店</button>
+ </div>
+</div>
+
+<div id="notice"></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
 "use strict";
 
 const $=id=>document.getElementById(id);
-let money=50,hunger=100,thirst=100,energy=100;
-let hour=8,minute=0,hasHome=false;
+
+let money=50;
+let hunger=100;
+let thirst=100;
+let energy=100;
+let hour=8;
+let minute=0;
+let hasHome=false;
 let inventory={食物:0,水:0,废品:0};
-let running=false,locked=false;
-let keys={},near=null;
-let player={x:0,z:5,speed:5};
+let player={x:0,z:5};
 let yaw=0,pitch=0;
+let keys={};
+let running=false;
+let locked=false;
+let near=null;
 let last=performance.now();
+let scene,camera,renderer;
+let objects=[];
 
-function notice(t){
- $("notice").textContent=t;
+function notice(text){
+ $("notice").textContent=text;
  $("notice").style.display="block";
- setTimeout(()=>$("notice").style.display="none",2200);
+ clearTimeout(notice.timer);
+ notice.timer=setTimeout(()=>$("notice").style.display="none",2200);
 }
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8297a4);
-scene.fog=new THREE.Fog(0x8297a4,35,130);
-
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,200);
-camera.position.set(0,1.7,5);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.prepend(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xc9ddff,0x514b43,1.5));
-const sun=new THREE.DirectionalLight(0xffe1b0,2);
-sun.position.set(-20,35,20);
-sun.castShadow=true;
-scene.add(sun);
-
-function material(color){
- return new THREE.MeshStandardMaterial({color,roughness:.9});
-}
-function cube(x,y,z,sx,sy,sz,color){
- const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material(color));
- o.position.set(x,y,z);
- o.castShadow=true;o.receiveShadow=true;
- scene.add(o);
- return o;
+function updateUI(){
+ $("money").textContent="￥"+money;
+ $("hunger").style.width=hunger+"%";
+ $("thirst").style.width=thirst+"%";
+ $("energy").style.width=energy+"%";
+ $("hungerText").textContent=Math.round(hunger);
+ $("thirstText").textContent=Math.round(thirst);
+ $("energyText").textContent=Math.round(energy);
+ $("clock").textContent=
+ String(hour).padStart(2,"0")+":"+String(Math.floor(minute)).padStart(2,"0");
+ $("home").textContent=hasHome?"已租房":"无";
+ $("items").textContent=Object.entries(inventory).map(([k,v])=>k+":"+v).join(" ");
 }
 
-cube(0,-.2,0,180,.4,180,0x555b59);
-for(let i=-80;i<=80;i+=8){
- cube(i,.015,0,.12,.02,180,0xb5b09a);
- cube(0,.02,i,180,.02,.12,0xb5b09a);
-}
+function createWorld(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x8297a4);
+ scene.fog=new THREE.Fog(0x8297a4,35,130);
 
-// 城市建筑
-for(let x=-60;x<=60;x+=15){
- for(let z=-60;z<=60;z+=18){
-  if(Math.abs(x)<12&&Math.abs(z)<15)continue;
-  let h=8+Math.random()*18;
-  let w=7+Math.random()*4;
-  let b=cube(x,h/2,z,w,h,9,
-   [0x777c83,0x77736d,0x9b9285,0x596b79][Math.floor(Math.random()*4)]);
-  // 窗户
-  for(let y=2;y<h-1;y+=3){
-   for(let dx=-w/2+1;dx<w/2;dx+=2){
-    cube(x+dx,y,z-4.56,.8,1,.08,0x9ac2ce);
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,200);
+ camera.position.set(0,1.7,5);
+
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;
+ document.body.prepend(renderer.domElement);
+
+ scene.add(new THREE.HemisphereLight(0xc9ddff,0x514b43,1.5));
+
+ const sun=new THREE.DirectionalLight(0xffe1b0,1.8);
+ sun.position.set(-20,35,20);
+ sun.castShadow=true;
+ scene.add(sun);
+
+ function mat(color){
+  return new THREE.MeshStandardMaterial({color,roughness:.9});
+ }
+
+ function cube(x,y,z,sx,sy,sz,color){
+  const obj=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));
+  obj.position.set(x,y,z);
+  obj.castShadow=true;
+  obj.receiveShadow=true;
+  scene.add(obj);
+  return obj;
+ }
+
+ // 地面
+ cube(0,-.3,0,180,.5,180,0x555b59);
+
+ // 道路标线
+ for(let i=-80;i<=80;i+=8){
+  cube(i,.01,0,.1,.02,180,0xb5b09a);
+  cube(0,.02,i,180,.02,.1,0xb5b09a);
+ }
+
+ // 建筑
+ for(let x=-60;x<=60;x+=15){
+  for(let z=-60;z<=60;z+=18){
+   if(Math.abs(x)<12&&Math.abs(z)<15)continue;
+
+   const h=8+Math.random()*18;
+   const w=7+Math.random()*4;
+
+   cube(x,h/2,z,w,h,9,
+    [0x777c83,0x77736d,0x9b9285,0x596b79][Math.floor(Math.random()*4)]);
+
+   for(let y=2;y<h-1;y+=3){
+    for(let dx=-w/2+1;dx<w/2;dx+=2){
+     cube(x+dx,y,z-4.56,.8,1,.08,0x9ac2ce);
+    }
    }
   }
  }
-}
 
-// 街灯
-for(let x=-40;x<=40;x+=20){
- for(let z=-40;z<=40;z+=20){
-  cube(x,2.5,z,.15,5,.15,0x333333);
-  cube(x,5,z,.9,.15,.5,0xffe4a2);
+ // 路灯
+ for(let x=-40;x<=40;x+=20){
+  for(let z=-40;z<=40;z+=20){
+   cube(x,2.5,z,.15,5,.15,0x333333);
+   cube(x,5,z,.9,.15,.5,0xffe4a2);
+  }
  }
+
+ // NPC和交互点
+ function marker(name,x,z,action){
+  const group=new THREE.Group();
+
+  const body=new THREE.Mesh(
+   new THREE.CylinderGeometry(.32,.42,1.1,10),
+   mat(0x304c62)
+  );
+  body.position.y=1;
+  group.add(body);
+
+  const head=new THREE.Mesh(
+   new THREE.SphereGeometry(.28,12,12),
+   mat(0xe2b994)
+  );
+  head.position.y=1.8;
+  group.add(head);
+
+  group.position.set(x,0,z);
+  scene.add(group);
+
+  objects.push({name,x,z,action});
+ }
+
+ marker("废品回收站",-8,0,()=>{
+  if(inventory.废品<=0){
+   notice("你没有废品，可以在城市里寻找");
+   return;
+  }
+  inventory.废品--;
+  money+=15;
+  notice("废品卖出，获得15元！");
+  updateUI();
+ });
+
+ marker("工作中介",8,0,()=>{
+  if(energy<15){
+   notice("体力不足，先休息一下");
+   return;
+  }
+  energy-=15;
+  money+=45;
+  notice("完成临时工作，赚到45元！");
+  updateUI();
+ });
+
+ marker("便利商店",0,-12,openShop);
+
+ marker("休息地点",0,15,()=>{
+  if(money>=10){
+   money-=10;
+   energy=100;
+   notice("休息完成，体力恢复！");
+  }else{
+   notice("需要10元休息费");
+  }
+  updateUI();
+ });
+
+ marker("住宅出租处",18,12,()=>{
+  if(hasHome){
+   notice("你已经有住所了");
+  }else if(money>=200){
+   money-=200;
+   hasHome=true;
+   notice("租房成功！你终于有住所了！");
+  }else{
+   notice("租房需要200元");
+  }
+  updateUI();
+ });
 }
 
-// NPC和交互点
-const objects=[];
-function marker(name,x,z,color,action){
- const g=new THREE.Group();
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.2,12),material(color));
- base.position.y=.1;g.add(base);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.9,4,8),material(0x304c62));
- body.position.y=1;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,12),material(0xe2b994));
- head.position.y=1.8;g.add(head);
- g.position.set(x,0,z);scene.add(g);
- objects.push({name,x,z,action});
-}
-marker("废品回收站",-8,0,0xd6a64b,()=>{
- if(inventory.废品<=0){notice("你没有可回收的废品");return}
- inventory.废品--;
- money+=15;notice("卖出废品，获得15元");
-});
-marker("工作中介",8,0,0x56ad85,()=>{
- if(energy<15){notice("体力不足，先休息一下");return}
- energy-=15;money+=45;
- notice("完成临时工作，赚到45元");
-});
-marker("便利商店",0,-12,0x5d91c7,()=>openShop());
-marker("休息地点",0,15,0x9a80bf,()=>{
- if(money>=10){money-=10;energy=100;hunger=Math.max(0,hunger-3);notice("休息完成，体力恢复")}
- else notice("需要10元休息费");
-});
-marker("住宅出租处",18,12,0xb69a69,()=>{
- if(hasHome){notice("你已经有自己的住所");return}
- if(money>=200){money-=200;hasHome=true;notice("租房成功！现在有住所了")}
- else notice("租房需要200元");
-});
-
-// 摄像机移动
 function updateCamera(){
  camera.position.set(player.x,1.7,player.z);
  camera.rotation.order="YXZ";
@@ -196,95 +288,148 @@ function updateCamera(){
 
 function interact(){
  if(!running)return;
- let best=null,dist=3.5;
- objects.forEach(o=>{
-  let d=Math.hypot(player.x-o.x,player.z-o.z);
-  if(d<dist){dist=d;best=o}
- });
- if(best){best.action()}
- else{
-  inventory.废品++;
-  notice("捡到了一份废品！可以拿去回收站卖钱");
+
+ let best=null;
+ let distance=3.5;
+
+ for(const o of objects){
+  const d=Math.hypot(player.x-o.x,player.z-o.z);
+  if(d<distance){
+   distance=d;
+   best=o;
+  }
  }
+
+ if(best){
+  best.action();
+ }else{
+  inventory.废品++;
+  notice("捡到一份废品！可以卖给回收站");
+ }
+
  updateUI();
 }
 
 function openShop(){
- let choice=prompt("便利商店\n1. 食物 10元\n2. 水 5元\n3. 离开");
- if(choice==="1"){
-  if(money>=10){money-=10;inventory.食物++;notice("购买了食物")}
-  else notice("钱不够");
- }
- if(choice==="2"){
-  if(money>=5){money-=5;inventory.水++;notice("购买了水")}
-  else notice("钱不够");
- }
- updateUI();
+ if(!running)return;
+ $("shopPanel").style.display="flex";
+ document.exitPointerLock?.();
 }
 
-function updateUI(){
- $("money").textContent="￥ "+money;
- ["hunger","thirst","energy"].forEach(k=>{
-  $(k).style.width=({hunger,thirst,energy})[k]+"%";
-  $(k+"Text").textContent=Math.round(({hunger,thirst,energy})[k]);
- });
- $("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");
- $("home").textContent=hasHome?"已租房":"无";
- $("items").textContent=Object.entries(inventory).map(([k,v])=>k+":"+v).join(" ");
+function closeShop(){
+ $("shopPanel").style.display="none";
 }
+
+$("buyFood").onclick=()=>{
+ if(money>=10){
+  money-=10;
+  inventory.食物++;
+  notice("购买成功：食物");
+ }else notice("钱不够！");
+ updateUI();
+};
+
+$("buyWater").onclick=()=>{
+ if(money>=5){
+  money-=5;
+  inventory.水++;
+  notice("购买成功：饮用水");
+ }else notice("钱不够！");
+ updateUI();
+};
+
+$("closeShop").onclick=closeShop;
 
 function save(){
- const data={money,hunger,thirst,energy,hour,minute,hasHome,inventory,player};
- localStorage.setItem("homelessSimulatorSave",JSON.stringify(data));
- notice("存档成功！");
+ const data={
+  money,hunger,thirst,energy,hour,minute,
+  hasHome,inventory,player
+ };
+ try{
+  localStorage.setItem("homelessSimulatorSave",JSON.stringify(data));
+  notice("游戏保存成功！");
+ }catch(e){
+  notice("保存失败，请检查浏览器设置");
+ }
 }
+
 function load(){
  try{
-  let d=JSON.parse(localStorage.getItem("homelessSimulatorSave"));
-  if(!d){notice("没有找到存档");return}
-  money=d.money;hunger=d.hunger;thirst=d.thirst;
-  energy=d.energy;hour=d.hour;minute=d.minute;
-  hasHome=d.hasHome;inventory=d.inventory;
-  player=d.player;updateCamera();updateUI();
-  $("menu").style.display="none";
-  running=true;
-  renderer.domElement.requestPointerLock();
-  notice("读取存档成功");
- }catch(e){notice("存档读取失败")}
+  const raw=localStorage.getItem("homelessSimulatorSave");
+  if(!raw){
+   notice("没有找到存档！");
+   return;
+  }
+  const d=JSON.parse(raw);
+  money=d.money;
+  hunger=d.hunger;
+  thirst=d.thirst;
+  energy=d.energy;
+  hour=d.hour;
+  minute=d.minute;
+  hasHome=d.hasHome;
+  inventory=d.inventory;
+  player=d.player;
+
+  updateUI();
+  updateCamera();
+  startGame();
+  notice("读取存档成功！");
+ }catch(e){
+  notice("存档读取失败！");
+ }
 }
 
-function start(){
+function startGame(){
  running=true;
  $("menu").style.display="none";
- renderer.domElement.requestPointerLock();
  updateCamera();
+
+ if(renderer.domElement.requestPointerLock){
+  renderer.domElement.requestPointerLock();
+ }
 }
 
-$("start").onclick=start;
-$("load").onclick=load;
+$("start").onclick=()=>{
+ if(!scene){
+  notice("游戏还在加载，请稍等");
+  return;
+ }
+ startGame();
+};
+
+$("load").onclick=()=>{
+ if(!scene){
+  notice("游戏还在加载，请稍等");
+  return;
+ }
+ load();
+};
+
 $("interact").onclick=interact;
 $("save").onclick=save;
 $("shop").onclick=openShop;
 
-renderer.domElement.addEventListener("click",()=>{
- if(running&&!locked)renderer.domElement.requestPointerLock();
-});
 document.addEventListener("pointerlockchange",()=>{
- locked=document.pointerLockElement===renderer.domElement;
+ locked=document.pointerLockElement===renderer?.domElement;
 });
+
 document.addEventListener("mousemove",e=>{
- if(!locked)return;
+ if(!locked||!running)return;
  yaw-=e.movementX*.002;
  pitch-=e.movementY*.002;
  pitch=Math.max(-1.4,Math.min(1.4,pitch));
  updateCamera();
 });
+
 document.addEventListener("keydown",e=>{
  keys[e.code]=true;
  if(e.code==="KeyE")interact();
- if(e.code==="Escape")locked=false;
 });
-document.addEventListener("keyup",e=>keys[e.code]=false);
+
+document.addEventListener("keyup",e=>{
+ keys[e.code]=false;
+});
 
 function tick(dt){
  if(!running)return;
@@ -295,51 +440,91 @@ function tick(dt){
  if(keys.KeyD)side++;
  if(keys.KeyA)side--;
 
- let length=Math.hypot(forward,side);
+ const length=Math.hypot(forward,side);
+
  if(length){
-  forward/=length;side/=length;
-  let speed=keys.ShiftLeft?8:5;
+  forward/=length;
+  side/=length;
+
+  let speed=keys.ShiftLeft||keys.ShiftRight?8:5;
   if(energy<=0)speed=2;
-  let dx=(side*Math.cos(yaw)-forward*Math.sin(yaw))*speed*dt;
-  let dz=(-side*Math.sin(yaw)-forward*Math.cos(yaw))*speed*dt;
+
+  const dx=(side*Math.cos(yaw)-forward*Math.sin(yaw))*speed*dt;
+  const dz=(-side*Math.sin(yaw)-forward*Math.cos(yaw))*speed*dt;
+
   player.x=Math.max(-82,Math.min(82,player.x+dx));
   player.z=Math.max(-82,Math.min(82,player.z+dz));
-  energy=Math.max(0,energy-dt*(keys.ShiftLeft?2.5:.25));
+
+  energy=Math.max(0,energy-dt*(speed===8?2.5:.25));
  }else{
   energy=Math.min(100,energy+dt*1.5);
  }
 
  hunger=Math.max(0,hunger-dt*.18);
  thirst=Math.max(0,thirst-dt*.28);
- if(hunger===0||thirst===0)energy=Math.max(0,energy-dt*1.2);
+
+ if(hunger===0||thirst===0){
+  energy=Math.max(0,energy-dt*1.2);
+ }
 
  minute+=dt*3;
- if(minute>=60){hour=(hour+1)%24;minute=0}
+ if(minute>=60){
+  hour=(hour+1)%24;
+  minute=0;
+ }
 
  near=null;
- objects.forEach(o=>{
-  if(Math.hypot(player.x-o.x,player.z-o.z)<3.5)near=o;
- });
- $("prompt").textContent=near?"按 E 互动："+near.name:"探索城市，寻找赚钱机会";
+ for(const o of objects){
+  if(Math.hypot(player.x-o.x,player.z-o.z)<3.5){
+   near=o;
+   break;
+  }
+ }
+
+ $("prompt").textContent=near?
+  "按 E 互动："+near.name:
+  "探索城市 · 按 E 寻找废品";
+
  updateCamera();
  updateUI();
 }
 
 function animate(now){
  requestAnimationFrame(animate);
- let dt=Math.min((now-last)/1000,.05);last=now;
- tick(dt);
+ const dt=Math.min((now-last)/1000,.05);
+ last=now;
+ if(running)tick(dt);
  renderer.render(scene,camera);
 }
-requestAnimationFrame(animate);
 
 window.addEventListener("resize",()=>{
+ if(!camera||!renderer)return;
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
 
-updateUI();
+function init(){
+ if(typeof THREE==="undefined"){
+  $("loadingText").textContent="Three.js 加载失败，请检查网络后刷新页面。";
+  $("start").disabled=true;
+  return;
+ }
+
+ try{
+  createWorld();
+  updateUI();
+  $("loadingText").textContent="游戏加载完成，可以开始！";
+  requestAnimationFrame(animate);
+ }catch(e){
+  console.error(e);
+  $("loadingText").textContent="游戏初始化失败："+e.message;
+  $("start").disabled=true;
+ }
+}
+
+init();
+
 })();
 </script>
 </body>
